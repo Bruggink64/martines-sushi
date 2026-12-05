@@ -697,7 +697,7 @@
         }
 
         // Proxy met de gedeelde sleutel (Cloudflare Worker). Leeg = oude gedrag (eigen sleutel nodig).
-        const AI_PROXY_URL = '';
+        const AI_PROXY_URL = 'https://martines-sushi-ai.yannick-bruggink.workers.dev';
 
         // Bouwt de Gemini-URL: eigen sleutel (via ⚙️) gaat direct naar Google, anders via de proxy.
         function geminiUrl(model, method) {

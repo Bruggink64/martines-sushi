@@ -11,5 +11,5 @@ Bezoekers gebruiken de AI-functies zonder eigen sleutel. De sleutel staat alleen
 ## Uitrollen
 1. `cd worker && npx wrangler login`
 2. `npx wrangler secret put GEMINI_API_KEY` (plak de sleutel; hij komt niet in git)
-3. `npx wrangler deploy` → noteer de URL (`https://martines-sushi-ai.<jouw-subdomein>.workers.dev`)
+3. `npx wrangler deploy` → https://martines-sushi-ai.yannick-bruggink.workers.dev (staat al live, aangemaakt via het dashboard)
 4. Zet die URL in `index.html` bij `const AI_PROXY_URL = '...'` en push naar `main`.
