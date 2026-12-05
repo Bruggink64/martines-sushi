@@ -42,6 +42,24 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
     if (request.method !== 'POST') return json(405, { error: 'Alleen POST' }, h);
 
+    // Gratis AI-afbeelding via Cloudflare Workers AI (FLUX.1 schnell)
+    if (new URL(request.url).pathname === '/image') {
+      if (env.RATE_LIMITER) {
+        const ip = request.headers.get('CF-Connecting-IP') || 'onbekend';
+        const { success } = await env.RATE_LIMITER.limit({ key: ip });
+        if (!success) return json(429, { error: 'Even rustig aan, probeer het zo opnieuw.' }, h);
+      }
+      let prompt = '';
+      try { prompt = String((await request.json()).prompt || '').slice(0, 1500); } catch (_) {}
+      if (!prompt) return json(400, { error: 'Geen prompt' }, h);
+      try {
+        const out = await env.AI.run('@cf/black-forest-labs/flux-1-schnell', { prompt, steps: 6 });
+        return json(200, { image: out.image, mimeType: 'image/jpeg' }, h);
+      } catch (e) {
+        return json(502, { error: 'Afbeelding maken lukte niet' }, h);
+      }
+    }
+
     // Pad: /v1beta/models/<model>:<method>
     const url = new URL(request.url);
     const m = url.pathname.match(/^\/v1beta\/models\/([\w.-]+):(\w+)$/);

@@ -1739,6 +1739,23 @@ Elke item heeft exact deze velden:
                 : `${item.name} (${item.type}) sushi with ${(item.ingredients || []).join(', ')} on a dark slate plate, warm moody Japanese restaurant lighting`);
             const prompt = `${basePrompt}. High-end Japanese restaurant food photography, appetizing, ultra-sharp, no text, no watermarks.`;
 
+            // Poging 0: Gratis AI-foto via de eigen proxy (Cloudflare Workers AI), als er geen eigen sleutel is
+            if (AI_PROXY_URL && !getActiveApiKey()) {
+                try {
+                    const res = await fetchWithRetry(`${AI_PROXY_URL}/image`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ prompt })
+                    }, 1);
+                    const data = await res.json();
+                    if (data && data.image) {
+                        return { imageUrl: `data:${data.mimeType || 'image/jpeg'};base64,${data.image}`, imageSvg: null, usedFallback: false };
+                    }
+                } catch (_) {
+                    // Ga door naar de volgende methode
+                }
+            }
+
             // Poging 1: Actuele Gemini Image modellen (Nano Banana 2 / Gemini 2.5 Flash Image)
             const geminiImageModels = [
                 'gemini-3.1-flash-image',
