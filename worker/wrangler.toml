@@ -1,0 +1,11 @@
+name = "martines-sushi-ai"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# Max 20 AI-verzoeken per minuut per bezoeker (IP)
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "1001"
+simple = { limit = 20, period = 60 }
+
+# Geheim (niet hier invullen!):  npx wrangler secret put GEMINI_API_KEY

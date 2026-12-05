@@ -696,6 +696,22 @@
             return apiKey;
         }
 
+        // Proxy met de gedeelde sleutel (Cloudflare Worker). Leeg = oude gedrag (eigen sleutel nodig).
+        const AI_PROXY_URL = '';
+
+        // Bouwt de Gemini-URL: eigen sleutel (via ⚙️) gaat direct naar Google, anders via de proxy.
+        function geminiUrl(model, method) {
+            const ownKey = getActiveApiKey();
+            if (ownKey || !AI_PROXY_URL) {
+                return `https://generativelanguage.googleapis.com/v1beta/models/${model}:${method}?key=${ownKey}`;
+            }
+            return `${AI_PROXY_URL}/v1beta/models/${model}:${method}`;
+        }
+
+        function hasAiAccess() {
+            return !!(getActiveApiKey() || AI_PROXY_URL);
+        }
+
         const INGREDIENT_CATEGORIES = [
             {
                 id: 'vis',
@@ -1263,7 +1279,7 @@ Elke item heeft exact deze velden:
         }
 
         async function requestAiSushiBatch(count, excludeNames = []) {
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${getActiveApiKey()}`;
+            const url = geminiUrl('gemini-3-flash-preview', 'generateContent');
             const res = await fetchWithRetry(url, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -1354,7 +1370,7 @@ Elke item heeft exact deze velden:
             } catch (error) {
                 console.error('Fout bij genereren sushi:', error);
                 const isAuthErr = error && error.message && /HTTP (400|401|403)/.test(error.message);
-                if (isAuthErr && !getActiveApiKey()) {
+                if (isAuthErr && !hasAiAccess()) {
                     showToast('Vul eerst je Gemini API-sleutel in via het ⚙️ tandwieltje rechtsboven.', 'error');
                 } else {
                     showToast('Het bedenken lukte even niet. Controleer je verbinding of API-sleutel.', 'error');
@@ -1722,7 +1738,6 @@ Elke item heeft exact deze velden:
                 ? `${item.name} (${item.type}) colorful poke bowl with ${(item.ingredients || []).join(', ')} in a dark matte ceramic bowl, moody Japanese restaurant lighting`
                 : `${item.name} (${item.type}) sushi with ${(item.ingredients || []).join(', ')} on a dark slate plate, warm moody Japanese restaurant lighting`);
             const prompt = `${basePrompt}. High-end Japanese restaurant food photography, appetizing, ultra-sharp, no text, no watermarks.`;
-            const activeKey = getActiveApiKey();
 
             // Poging 1: Actuele Gemini Image modellen (Nano Banana 2 / Gemini 2.5 Flash Image)
             const geminiImageModels = [
@@ -1733,7 +1748,7 @@ Elke item heeft exact deze velden:
 
             for (const model of geminiImageModels) {
                 try {
-                    const geminiImgUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${activeKey}`;
+                    const geminiImgUrl = geminiUrl(model, 'generateContent');
                     const res = await fetchWithRetry(geminiImgUrl, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
@@ -1756,7 +1771,7 @@ Elke item heeft exact deze velden:
 
             // Poging 2: Imagen 3 (voor omgevingen waar dit endpoint beschikbaar is)
             try {
-                const imgUrl = `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${activeKey}`;
+                const imgUrl = geminiUrl('imagen-3.0-generate-002', 'predict');
                 const res = await fetchWithRetry(imgUrl, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
