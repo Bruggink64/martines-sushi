@@ -1,0 +1,2636 @@
+<!DOCTYPE html>
+<html lang="nl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Martine's Sushi — Luxe Sushi Creator</title>
+
+    <!-- Mobiele App (PWA) instellingen voor iPhone & Android -->
+    <meta name="theme-color" content="#121214">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Martine's Sushi">
+    <link id="app-favicon" rel="icon" type="image/svg+xml" href="">
+    <link id="apple-touch-icon" rel="apple-touch-icon" sizes="512x512" href="">
+    <link id="app-manifest" rel="manifest" href="">
+
+    <!-- Google Fonts: Cinzel (zoals het logo), Playfair Display & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Cinzel', 'Playfair Display', 'Georgia', 'serif'],
+                        display: ['Cinzel', 'Georgia', 'serif'],
+                    },
+                    colors: {
+                        /* Mat antraciet / donker leisteen palet uit het logo */
+                        ink: {
+                            700: '#2d2c30',
+                            800: '#201f23',
+                            900: '#171619',
+                            950: '#101012',
+                        },
+                        washi: '#f5eee9',
+                        /* Roségoud / geborsteld koper palet uit het logo */
+                        salmon: {
+                            300: '#f3d4c3',
+                            400: '#dfa991',
+                            500: '#c78a6f',
+                            600: '#9e654d',
+                        },
+                        gold: {
+                            300: '#f7dfd3',
+                            400: '#e2b29b',
+                            500: '#c48a70',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* Mat donker antraciet achtergrond met subtiele leer/steentextuur en zachte studio-belichting zoals het logo */
+        body {
+            background-color: #121214;
+            color: #f5eee9;
+            background-image:
+                radial-gradient(circle at 12% 8%, rgba(255, 255, 255, 0.055) 0%, transparent 42%),
+                radial-gradient(circle at 85% 92%, rgba(199, 138, 111, 0.09) 0%, transparent 45%),
+                radial-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 0);
+            background-size: 100% 100%, 100% 100%, 4px 4px;
+            background-attachment: fixed;
+        }
+
+        /* Geborsteld roségoud metallic tekst- en knopeffecten */
+        .rosegold-text {
+            background: linear-gradient(135deg, #f8e4d8 0%, #dfb098 38%, #b77b61 70%, #ecc3ae 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .rosegold-btn {
+            background: linear-gradient(135deg, #e5b7a0 0%, #c78a6f 48%, #9b624a 100%);
+            color: #141214;
+            box-shadow: 0 6px 20px -4px rgba(199, 138, 111, 0.35), inset 0 1px 0 rgba(255, 240, 232, 0.45);
+        }
+        .rosegold-btn:hover {
+            background: linear-gradient(135deg, #f0c9b5 0%, #d4987d 48%, #ab7056 100%);
+        }
+
+        .rosegold-border {
+            border-color: rgba(223, 169, 145, 0.24);
+        }
+
+        .luxury-card {
+            background: linear-gradient(155deg, rgba(30, 29, 33, 0.94) 0%, rgba(18, 18, 21, 0.98) 100%);
+            box-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(243, 212, 195, 0.07);
+        }
+
+        /* Animaties */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        .shimmer-bg {
+            background: linear-gradient(90deg, #1b1a1e 25%, #2a272b 50%, #1b1a1e 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.8s infinite;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #101012;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #363032;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #8c5f4c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-salmon-500/30 selection:text-washi">
+
+    <!-- Toast Notificatie Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Header / Navigatie -->
+    <header class="sticky top-0 z-40 backdrop-blur-md bg-ink-950/90 border-b rosegold-border shadow-lg shadow-black/40">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
+            <!-- Vast Statisch Martine's Sushi Logo in geborsteld roségoud -->
+            <div class="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
+                <div class="relative w-11 h-11 sm:w-14 sm:h-14 rounded-full shrink-0 shadow-[0_6px_18px_rgba(0,0,0,0.75)]">
+                    <svg id="brand-logo-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="w-full h-full" role="img" aria-label="Martine's Sushi Logo">
+                        <defs>
+                            <!-- Mat antraciet achtergrond met subtiele lichtval linksboven -->
+                            <radialGradient id="ms-bg" cx="30%" cy="22%" r="78%">
+                                <stop offset="0%" stop-color="#2c2b2f"/>
+                                <stop offset="55%" stop-color="#19181b"/>
+                                <stop offset="100%" stop-color="#101012"/>
+                            </radialGradient>
+                            <!-- Geborsteld roségoud / koper metallic gradient -->
+                            <linearGradient id="ms-rg" x1="15%" y1="10%" x2="88%" y2="90%">
+                                <stop offset="0%" stop-color="#fbe7dc"/>
+                                <stop offset="22%" stop-color="#e3b39c"/>
+                                <stop offset="48%" stop-color="#b87c62"/>
+                                <stop offset="72%" stop-color="#eec5b0"/>
+                                <stop offset="100%" stop-color="#7d4f3c"/>
+                            </linearGradient>
+                            <linearGradient id="ms-rg-ring" x1="10%" y1="5%" x2="90%" y2="95%">
+                                <stop offset="0%" stop-color="#f8e2d5"/>
+                                <stop offset="30%" stop-color="#c98f76"/>
+                                <stop offset="55%" stop-color="#845440"/>
+                                <stop offset="80%" stop-color="#e8bba5"/>
+                                <stop offset="100%" stop-color="#6e4332"/>
+                            </linearGradient>
+                            <!-- Subtiele 3D reliëfschaduw zoals het gegraveerde logo -->
+                            <filter id="ms-emboss" x="-15%" y="-15%" width="135%" height="135%">
+                                <feDropShadow dx="1.8" dy="3.2" stdDeviation="2.2" flood-color="#000000" flood-opacity="0.72"/>
+                            </filter>
+                        </defs>
+
+                        <!-- Matte cirkelachtergrond -->
+                        <circle cx="100" cy="100" r="95" fill="url(#ms-bg)"/>
+
+                        <!-- Buitenste roségouden metallic ring -->
+                        <circle cx="100" cy="100" r="92" fill="none" stroke="url(#ms-rg-ring)" stroke-width="4.2" filter="url(#ms-emboss)"/>
+                        <circle cx="100" cy="100" r="89.5" fill="none" stroke="#fff3ec" stroke-width="0.6" opacity="0.25"/>
+
+                        <!-- Gestileerd Roségouden Sushi- & Blad-Embleem (geïnspireerd op Martine's Sushi) -->
+                        <g filter="url(#ms-emboss)" transform="translate(0, 6)">
+                            <!-- Linker sierlijke blad/bloemblad dat omhoog krult -->
+                            <path d="M84 128 C64 114 55 96 62 76 C65 68 63 59 55 54 C69 51 79 62 78 78 C77 95 75 109 84 128 Z" fill="url(#ms-rg)"/>
+                            <!-- Groot buigend blad linksboven -->
+                            <path d="M74 96 C72 68 88 43 114 42 C121 42 127 45 131 49 C114 48 103 60 95 76 C88 89 81 98 74 96 Z" fill="url(#ms-rg)"/>
+
+                            <!-- Gestileerde sushi-rol met spiraalvormige bovenkant -->
+                            <path d="M97 78 L97 65 C97 53 145 53 145 65 L145 84 L139 81 L139 67 C139 60 103 60 103 67 L103 77 Z" fill="url(#ms-rg)"/>
+                            <!-- Binnenste maki-spiraal -->
+                            <path d="M106 67 C106 58 136 58 136 67 C136 74 111 75 111 68 C111 63 128 63 128 67 C128 70 118 70 118 67"
+                                fill="none" stroke="url(#ms-rg)" stroke-width="4.4" stroke-linecap="round"/>
+
+                            <!-- Onderste omarmende golf / bladkrul onder de sushi-rol -->
+                            <path d="M78 103 C82 81 106 81 124 89 C139 95 151 92 162 76 C154 99 138 107 118 104 C104 102 92 96 86 105 C84 116 98 124 118 122 C131 120 142 114 149 107 C138 126 116 135 95 131 C80 128 74 116 78 103 Z" fill="url(#ms-rg)"/>
+                            <!-- Subtiel accent in de onderste krul -->
+                            <path d="M101 105 C113 106 124 103 132 98 C124 108 112 111 101 105 Z" fill="url(#ms-rg)"/>
+                        </g>
+
+                        <!-- Miniatuur typografie onderin het embleem -->
+                        <text x="100" y="156" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-weight="600" font-size="14.5" letter-spacing="1.6" fill="url(#ms-rg)" filter="url(#ms-emboss)">MARTINE'S</text>
+                        <text x="100" y="170" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-weight="500" font-size="9.5" letter-spacing="2.4" fill="url(#ms-rg)" opacity="0.92">SUSHI</text>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-display text-lg sm:text-2xl font-semibold tracking-[0.14em] uppercase leading-none rosegold-text drop-shadow-[0_2px_6px_rgba(0,0,0,0.8)]">
+                        Martine's Sushi
+                    </h1>
+                    <p class="text-[11px] sm:text-xs text-salmon-300/65 tracking-wider hidden sm:block mt-1">Luxe huisgemaakte sushi • Omakase Studio</p>
+                </div>
+            </div>
+
+            <!-- Tab Navigatie & Instellingen -->
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <nav class="flex items-center bg-ink-900/90 p-1 rounded-xl border rosegold-border shadow-inner">
+                    <button id="tab-studio" onclick="switchTab('studio')"
+                        class="px-2 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 sm:gap-2 rosegold-btn">
+                        <i data-lucide="chef-hat" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Chef Studio</span>
+                        <span class="sm:hidden">Studio</span>
+                    </button>
+                    <button id="tab-menu" onclick="switchTab('menu')"
+                        class="px-2 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1 sm:gap-2 text-stone-300 hover:text-salmon-300">
+                        <i data-lucide="book-open" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Mijn Menu</span>
+                        <span class="sm:hidden">Menu</span>
+                        <span id="menu-badge" class="ml-0.5 px-1.5 py-0.5 text-[11px] sm:text-xs font-bold rounded-full bg-gold-500/20 text-gold-300 border border-gold-400/35">0</span>
+                    </button>
+                    <button id="tab-togo" onclick="switchTab('togo')"
+                        class="px-2 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1 sm:gap-2 text-stone-300 hover:text-salmon-300">
+                        <i data-lucide="package-check" class="w-4 h-4"></i>
+                        <span>To Go</span>
+                        <span id="togo-badge" class="hidden sm:inline-block ml-0.5 px-1.5 py-0.5 text-xs font-bold rounded-full bg-gold-500/20 text-gold-300 border border-gold-400/35">0/5</span>
+                    </button>
+                </nav>
+
+                <button type="button" onclick="openSettingsModal()"
+                    class="relative p-2.5 rounded-xl bg-ink-900/90 hover:bg-ink-800 text-stone-300 hover:text-salmon-300 border rosegold-border transition-colors"
+                    title="Instellingen &amp; Telefoon-app">
+                    <i data-lucide="settings" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                    <span id="settings-key-dot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-ink-950"></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hoofdinhoud -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- VIEW 1: CHEF STUDIO -->
+        <div id="view-studio" class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+            <!-- LINKERKOLOM: Ingrediënten Kiezer -->
+            <section class="lg:col-span-5 xl:col-span-4 luxury-card border rosegold-border rounded-2xl p-5 sm:p-6">
+                <!-- Modus Kiezer: Sushi of Pokébowl -->
+                <div class="mb-5">
+                    <p class="text-[11px] uppercase tracking-wider text-stone-400 font-semibold mb-2">Wat wil je maken?</p>
+                    <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-ink-950/90 border rosegold-border">
+                        <button type="button" id="mode-btn-sushi" onclick="setCreationMode('sushi')"
+                            class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 rosegold-btn">
+                            <span>🍣</span>
+                            <span>Sushi</span>
+                        </button>
+                        <button type="button" id="mode-btn-pokebowl" onclick="setCreationMode('pokebowl')"
+                            class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center justify-center gap-2 text-stone-300 hover:text-salmon-300">
+                            <span>🥗</span>
+                            <span>Pokébowl</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h2 class="font-serif text-xl font-bold text-washi flex items-center gap-2">
+                            <span>Ingrediënten</span>
+                        </h2>
+                        <p id="ingredients-base-note" class="text-xs text-stone-400 mt-0.5">Sushirijst &amp; nori zijn standaard aanwezig.</p>
+                    </div>
+                    <span id="selected-count-badge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-ink-800 text-salmon-400 border border-salmon-500/30">
+                        0 gekozen
+                    </span>
+                </div>
+
+                <!-- Snelle Voorselecties -->
+                <div class="mb-5">
+                    <p class="text-[11px] uppercase tracking-wider text-stone-400 font-semibold mb-2">Snelle voorselectie</p>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button onclick="applyPreset('klassiek')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-ink-800 hover:bg-ink-700 text-stone-200 border border-white/10 transition-colors">
+                            🥢 Klassieke Basis
+                        </button>
+                        <button onclick="applyPreset('luxe')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-ink-800 hover:bg-ink-700 text-gold-400 border border-gold-500/20 transition-colors">
+                            ✨ Luxe Avond
+                        </button>
+                        <button onclick="applyPreset('veggie')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-ink-800 hover:bg-ink-700 text-emerald-400 border border-emerald-500/20 transition-colors">
+                            🥑 Veggie
+                        </button>
+                        <button onclick="applyPreset('wis')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-ink-950 hover:bg-red-950/50 text-stone-400 hover:text-red-300 border border-white/5 transition-colors">
+                            Wis alles
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Ingrediënten Categorieën Container -->
+                <div id="ingredients-container" class="space-y-5 mb-5">
+                    <!-- Wordt dynamisch gevuld door JS -->
+                </div>
+
+                <!-- Eigen Ingrediënt Toevoegen -->
+                <div class="mb-6 pt-4 border-t border-white/10">
+                    <label for="custom-ingredient-input" class="block text-xs font-semibold uppercase tracking-wider text-stone-400 mb-2">
+                        Eigen ingrediënt toevoegen
+                    </label>
+                    <div class="flex gap-2">
+                        <input type="text" id="custom-ingredient-input" placeholder="Bijv. Truffelsalsa, Jalapeño, Eend..."
+                            class="flex-1 bg-ink-950 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-washi placeholder-stone-500 focus:outline-none focus:border-salmon-500 focus:ring-1 focus:ring-salmon-500 transition-all">
+                        <button onclick="addCustomIngredient()"
+                            class="px-3.5 py-2.5 rounded-xl bg-ink-800 hover:bg-ink-700 text-washi border border-white/10 transition-colors flex items-center justify-center"
+                            title="Toevoegen">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Gewenste Types (Sushi of Pokébowl) -->
+                <div class="mb-5 pt-4 border-t border-white/10">
+                    <p id="types-section-label" class="text-xs font-semibold uppercase tracking-wider text-stone-400 mb-2.5">Gewenste sushi-types</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3 gap-2" id="sushi-types-container">
+                        <!-- Dynamisch gevuld -->
+                    </div>
+                </div>
+
+                <!-- Aantal Voorstellen & Automatische Foto's -->
+                <div class="mb-6 pt-4 border-t border-white/10 space-y-4">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <p class="text-xs font-semibold uppercase tracking-wider text-stone-400">Aantal voorstellen</p>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="adjustDesiredCount(-1)"
+                                    class="w-6 h-6 rounded-md bg-ink-800 hover:bg-ink-700 border border-white/10 text-stone-300 hover:text-washi flex items-center justify-center text-xs font-bold transition-colors"
+                                    title="Eén minder">−</button>
+                                <span id="desired-count-label" class="text-xs font-bold text-gold-400 min-w-[54px] text-center">10 stuks</span>
+                                <button type="button" onclick="adjustDesiredCount(1)"
+                                    class="w-6 h-6 rounded-md bg-ink-800 hover:bg-ink-700 border border-white/10 text-stone-300 hover:text-washi flex items-center justify-center text-xs font-bold transition-colors"
+                                    title="Eén meer">+</button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-4 gap-1.5" id="count-selector-container">
+                            <!-- Dynamisch gevuld door JS -->
+                        </div>
+                    </div>
+
+                    <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-ink-950/70 border border-white/10 cursor-pointer hover:border-white/20 transition-colors">
+                        <div class="flex items-center gap-2.5">
+                            <i data-lucide="camera" class="w-4 h-4 text-salmon-400 shrink-0"></i>
+                            <div>
+                                <span class="block text-xs font-semibold text-washi">Direct foto's genereren</span>
+                                <span class="block text-[11px] text-stone-400">Maakt automatisch beeld bij elk voorstel</span>
+                            </div>
+                        </div>
+                        <input type="checkbox" id="auto-photo-toggle" checked onchange="toggleAutoPhotos()"
+                            class="w-4 h-4 accent-salmon-500 rounded cursor-pointer">
+                    </label>
+                </div>
+
+                <!-- Genereer CTA Knop -->
+                <button id="generate-btn" onclick="generateSushiCreations()"
+                    class="w-full py-3.5 px-5 rounded-xl rosegold-btn font-semibold text-base tracking-wide transition-all transform active:scale-[0.98] flex items-center justify-center gap-2.5 disabled:opacity-50 disabled:cursor-not-allowed">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                    <span id="generate-btn-label">Bedenk Sushi Creaties</span>
+                </button>
+            </section>
+
+            <!-- RECHTERKOLOM: AI Sushi Voorstellen -->
+            <section class="lg:col-span-7 xl:col-span-8 space-y-6">
+                <!-- Welkomst / Lege Staat -->
+                <div id="empty-state" class="luxury-card border rosegold-border border-dashed rounded-2xl p-8 sm:p-12 text-center flex flex-col items-center justify-center min-h-[420px]">
+                    <div class="w-16 h-16 rounded-2xl bg-ink-950 border rosegold-border flex items-center justify-center mb-5 shadow-inner">
+                        <span id="empty-state-icon" class="text-3xl">🍱</span>
+                    </div>
+                    <h3 id="empty-state-title" class="font-display text-2xl font-semibold tracking-wide rosegold-text mb-2">Klaar om te rollen?</h3>
+                    <p id="empty-state-desc" class="text-stone-400 max-w-md text-sm sm:text-base leading-relaxed mb-6">
+                        Vink links de ingrediënten aan die je in huis hebt (of kies een snelle voorselectie) en klik op <strong class="text-salmon-300">Bedenk Sushi Creaties</strong>. Onze AI-chef stelt direct verrassende, smaakvolle combinaties voor.
+                    </p>
+                    <div class="flex flex-wrap justify-center gap-3 text-xs text-stone-300">
+                        <span class="px-3 py-1.5 rounded-full bg-ink-950/90 border rosegold-border">✨ Culinair kloppende smaken</span>
+                        <span class="px-3 py-1.5 rounded-full bg-ink-950/90 border rosegold-border">📸 AI Food-fotografie</span>
+                        <span class="px-3 py-1.5 rounded-full bg-ink-950/90 border rosegold-border">📖 Eigen menukaart</span>
+                    </div>
+                </div>
+
+                <!-- Laadstatus (Skeletons) -->
+                <div id="loading-state" class="hidden space-y-5">
+                    <div class="flex items-center gap-3 text-salmon-400 bg-salmon-500/10 border border-salmon-500/20 rounded-xl px-4 py-3">
+                        <i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i>
+                        <span id="loading-status-text" class="text-sm font-medium">De chef slijpt de messen en bedenkt smaakvolle sushi-combinaties...</span>
+                    </div>
+                    <div id="loading-skeletons" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <!-- Dynamisch gevuld op basis van aantal -->
+                    </div>
+                </div>
+
+                <!-- Resultaten Header & Grid -->
+                <div id="results-wrapper" class="hidden space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 luxury-card border rosegold-border rounded-2xl p-4">
+                        <div>
+                            <h2 class="font-display text-xl sm:text-2xl font-semibold tracking-wide rosegold-text">Voorstellen van de Chef</h2>
+                            <p id="results-subtitle" class="text-xs sm:text-sm text-stone-400 mt-0.5">
+                                Zet je favorieten vast met de pin en rouleer de rest voor nieuwe ideeën.
+                            </p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button id="unlock-all-btn" onclick="unlockAllSushi()"
+                                class="hidden px-3 py-2 rounded-xl bg-ink-950 hover:bg-ink-800 text-xs font-medium text-stone-300 border rosegold-border flex items-center gap-1.5 transition-colors">
+                                <i data-lucide="unlock" class="w-3.5 h-3.5 text-salmon-300"></i>
+                                <span>Alles losmaken</span>
+                            </button>
+                            <button id="rotate-btn" onclick="generateSushiCreations()"
+                                class="px-4 py-2 rounded-xl rosegold-btn text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+                                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                                <span id="rotate-btn-label">Rouleer voorstellen</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="results-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <!-- Kaarten worden hier gerenderd -->
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- VIEW 2: MIJN SUSHI MENU -->
+        <div id="view-menu" class="hidden animate-fade-in">
+            <div class="max-w-4xl mx-auto">
+                <!-- Menukaart Header -->
+                <div class="luxury-card border border-salmon-400/35 rounded-2xl p-6 sm:p-10 shadow-2xl relative overflow-hidden">
+                    <!-- Decoratieve roségouden hoeklijnen -->
+                    <div class="absolute top-3 left-3 w-6 h-6 border-t-2 border-l-2 border-salmon-400/50 rounded-tl-md"></div>
+                    <div class="absolute top-3 right-3 w-6 h-6 border-t-2 border-r-2 border-salmon-400/50 rounded-tr-md"></div>
+                    <div class="absolute bottom-3 left-3 w-6 h-6 border-b-2 border-l-2 border-salmon-400/50 rounded-bl-md"></div>
+                    <div class="absolute bottom-3 right-3 w-6 h-6 border-b-2 border-r-2 border-salmon-400/50 rounded-br-md"></div>
+
+                    <div class="text-center mb-8 pb-6 border-b rosegold-border">
+                        <span class="text-xs uppercase tracking-[0.28em] text-salmon-300/80 font-semibold">Omakase Thuis</span>
+                        <h2 class="font-display text-3xl sm:text-4xl font-semibold tracking-[0.1em] uppercase rosegold-text mt-2">Martine's Sushi Menu</h2>
+                        <p class="text-sm text-stone-400 mt-2">Jouw samengestelde selectie voor een luxe sushi-avond.</p>
+
+                        <div id="menu-actions" class="hidden mt-5 flex flex-wrap justify-center gap-3">
+                            <button onclick="copyMenuToClipboard()" class="px-4 py-2 rounded-xl bg-ink-800 hover:bg-ink-700 text-xs sm:text-sm font-medium text-washi border rosegold-border flex items-center gap-2 transition-colors">
+                                <i data-lucide="copy" class="w-4 h-4 text-salmon-300"></i>
+                                <span>Kopieer menukaart</span>
+                            </button>
+                            <button onclick="clearMenu()" class="px-4 py-2 rounded-xl bg-ink-950 hover:bg-red-950/50 text-xs sm:text-sm font-medium text-stone-400 hover:text-red-300 border border-white/10 flex items-center gap-2 transition-colors">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                <span>Menu legen</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Lege menukaart -->
+                    <div id="menu-empty" class="text-center py-12">
+                        <span class="text-4xl block mb-3">🥢</span>
+                        <h3 class="font-display text-xl font-semibold text-washi mb-1">Je menukaart is nog leeg</h3>
+                        <p class="text-sm text-stone-400 mb-5">Klik op het hartje bij een sushi-voorstel om deze toe te voegen aan jouw avondmenu.</p>
+                        <button onclick="switchTab('studio')" class="px-5 py-2.5 rounded-xl rosegold-btn text-sm font-semibold transition-all">
+                            Terug naar Chef Studio
+                        </button>
+                    </div>
+
+                    <!-- Gevulde menukaart -->
+                    <div id="menu-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Opgeslagen sushi's komen hier -->
+                    </div>
+
+                    <!-- Ingrediënten lijstje -->
+                    <div id="shopping-list-section" class="hidden mt-8 pt-8 border-t rosegold-border">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                            <div>
+                                <div class="flex items-center gap-2.5 flex-wrap">
+                                    <h3 class="font-display text-xl sm:text-2xl font-semibold tracking-wide rosegold-text flex items-center gap-2">
+                                        <i data-lucide="shopping-basket" class="w-5 h-5 text-salmon-300"></i>
+                                        <span>Ingrediënten lijstje</span>
+                                    </h3>
+                                    <span id="shopping-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-ink-800 text-salmon-300 border rosegold-border">
+                                        0 ingrediënten
+                                    </span>
+                                </div>
+                                <p class="text-xs sm:text-sm text-stone-400 mt-1">
+                                    Automatisch samengesteld uit alle gerechten op jouw menu.
+                                </p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button type="button" onclick="copyShoppingListToClipboard()"
+                                    class="px-3.5 py-2 rounded-xl bg-ink-800 hover:bg-ink-700 text-xs font-medium text-washi border rosegold-border flex items-center gap-1.5 transition-colors">
+                                    <i data-lucide="clipboard-list" class="w-3.5 h-3.5 text-salmon-300"></i>
+                                    <span>Kopieer lijst</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="shopping-list-container" class="bg-ink-950/75 border rosegold-border rounded-xl px-4 sm:px-5 py-2">
+                            <!-- Alle ingrediënten direct onder elkaar -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 3: TO GO CHECKLIST -->
+        <div id="view-togo" class="hidden animate-fade-in">
+            <div class="max-w-3xl mx-auto">
+                <div class="luxury-card border border-salmon-400/35 rounded-2xl p-6 sm:p-10 shadow-2xl relative overflow-hidden">
+                    <!-- Decoratieve roségouden hoeklijnen -->
+                    <div class="absolute top-3 left-3 w-6 h-6 border-t-2 border-l-2 border-salmon-400/50 rounded-tl-md"></div>
+                    <div class="absolute top-3 right-3 w-6 h-6 border-t-2 border-r-2 border-salmon-400/50 rounded-tr-md"></div>
+                    <div class="absolute bottom-3 left-3 w-6 h-6 border-b-2 border-l-2 border-salmon-400/50 rounded-bl-md"></div>
+                    <div class="absolute bottom-3 right-3 w-6 h-6 border-b-2 border-r-2 border-salmon-400/50 rounded-br-md"></div>
+
+                    <div class="text-center mb-6 pb-6 border-b rosegold-border">
+                        <span class="text-xs uppercase tracking-[0.28em] text-salmon-300/80 font-semibold">Spullen &amp; Ingrediënten Meenemen</span>
+                        <h2 class="font-display text-3xl sm:text-4xl font-semibold tracking-[0.1em] uppercase rosegold-text mt-2">To Go</h2>
+                        <p class="text-sm text-stone-400 mt-2">Vink af welke spullen en ingrediënten je al hebt ingepakt of klaargelegd.</p>
+
+                        <div class="mt-4 flex flex-wrap items-center justify-center gap-3">
+                            <span id="togo-progress-pill" class="px-3 py-1 rounded-full text-xs font-semibold bg-ink-800 text-salmon-300 border rosegold-border">
+                                0 / 5 spullen afgevinkt
+                            </span>
+                            <button type="button" onclick="resetToGoChecks()"
+                                class="px-3.5 py-1.5 rounded-xl bg-ink-950 hover:bg-ink-800 text-xs font-medium text-stone-300 hover:text-washi border border-white/10 flex items-center gap-1.5 transition-colors">
+                                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-salmon-300"></i>
+                                <span>Alles uitvinken</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Sectie 1: Spullen -->
+                    <div class="mb-2">
+                        <h3 class="font-display text-lg sm:text-xl font-semibold tracking-wide rosegold-text mb-3 flex items-center gap-2">
+                            <i data-lucide="briefcase" class="w-5 h-5 text-salmon-300"></i>
+                            <span>Spullen &amp; Benodigdheden</span>
+                        </h3>
+                        <!-- Afvinklijst Container -->
+                        <ul id="togo-list" class="space-y-2.5 mb-5">
+                            <!-- Dynamisch gevuld door JS -->
+                        </ul>
+
+                        <!-- Zelf extra item toevoegen -->
+                        <div class="pt-4 border-t border-white/10">
+                            <label for="togo-custom-input" class="block text-xs font-semibold uppercase tracking-wider text-stone-400 mb-2">
+                                Extra item toevoegen
+                            </label>
+                            <div class="flex gap-2">
+                                <input type="text" id="togo-custom-input" placeholder="Bijv. Eetstokjes, bakjes, koeltas..."
+                                    class="flex-1 bg-ink-950 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-washi placeholder-stone-500 focus:outline-none focus:border-salmon-500 focus:ring-1 focus:ring-salmon-500 transition-all">
+                                <button type="button" onclick="addCustomToGoItem()"
+                                    class="px-4 py-2.5 rounded-xl rosegold-btn text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-all">
+                                    <i data-lucide="plus" class="w-4 h-4"></i>
+                                    <span>Toevoegen</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sectie 2: Ingrediënten Afvinklijst -->
+                    <div class="mt-8 pt-8 border-t rosegold-border">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                            <div>
+                                <div class="flex items-center gap-2.5 flex-wrap">
+                                    <h3 class="font-display text-lg sm:text-xl font-semibold tracking-wide rosegold-text flex items-center gap-2">
+                                        <i data-lucide="shopping-basket" class="w-5 h-5 text-salmon-300"></i>
+                                        <span>Ingrediënten Afvinklijst</span>
+                                    </h3>
+                                    <span id="togo-ingredients-progress" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-ink-800 text-salmon-300 border rosegold-border">
+                                        0 afgevinkt
+                                    </span>
+                                </div>
+                                <p class="text-xs sm:text-sm text-stone-400 mt-1">
+                                    Alle ingrediënten waarmee je de sushi's en pokébowls kunt maken.
+                                </p>
+                            </div>
+                            <button type="button" onclick="resetToGoIngredientChecks()"
+                                class="self-start sm:self-auto px-3 py-1.5 rounded-xl bg-ink-950 hover:bg-ink-800 text-xs font-medium text-stone-300 hover:text-washi border border-white/10 flex items-center gap-1.5 transition-colors">
+                                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-salmon-300"></i>
+                                <span>Ingrediënten uitvinken</span>
+                            </button>
+                        </div>
+
+                        <div id="togo-ingredients-list" class="space-y-6">
+                            <!-- Dynamisch gevuld door JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Instellingen Modal (API-sleutel & Telefoon-app hulp) -->
+    <div id="settings-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
+        onclick="if (event.target === this) closeSettingsModal()">
+        <div class="w-full max-w-md luxury-card border border-salmon-400/40 rounded-2xl p-6 shadow-2xl animate-fade-in relative">
+            <button type="button" onclick="closeSettingsModal()"
+                class="absolute top-4 right-4 p-1.5 rounded-lg text-stone-400 hover:text-washi hover:bg-ink-800 transition-colors"
+                title="Sluiten">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div class="flex items-center gap-3 mb-5">
+                <div class="w-10 h-10 rounded-xl bg-ink-950 border rosegold-border flex items-center justify-center text-salmon-300">
+                    <i data-lucide="settings" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h2 class="font-display text-lg font-semibold tracking-wide rosegold-text">App Instellingen</h2>
+                    <p class="text-xs text-stone-400">Voor gebruik op je eigen telefoon</p>
+                </div>
+            </div>
+
+            <!-- Gemini API Sleutel sectie -->
+            <div class="space-y-3 pb-5 border-b border-white/10">
+                <div class="flex items-center justify-between gap-2">
+                    <label for="api-key-input" class="text-xs font-semibold uppercase tracking-wider text-stone-300">
+                        Gemini API-sleutel
+                    </label>
+                    <span id="api-key-status-badge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-ink-800 text-stone-400 border border-white/10">
+                        Standaard modus
+                    </span>
+                </div>
+                <p class="text-xs text-stone-400 leading-relaxed">
+                    Gebruik je deze app los op je telefoon? Vul hier één keer je gratis sleutel van
+                    <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-salmon-300 underline hover:text-salmon-400">Google AI Studio</a>
+                    in. De sleutel blijft veilig alleen op dit apparaat opgeslagen.
+                </p>
+                <div class="relative">
+                    <input type="password" id="api-key-input" placeholder="AIzaSy..."
+                        autocomplete="off" spellcheck="false"
+                        class="w-full bg-ink-950 border border-white/15 rounded-xl pl-3.5 pr-11 py-2.5 text-sm text-washi placeholder-stone-500 focus:outline-none focus:border-salmon-500 focus:ring-1 focus:ring-salmon-500 transition-all">
+                    <button type="button" onclick="toggleApiKeyVisibility()"
+                        class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-stone-400 hover:text-washi transition-colors"
+                        title="Toon of verberg sleutel">
+                        <i id="api-key-eye-icon" data-lucide="eye" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <div class="flex items-center gap-2 pt-1">
+                    <button type="button" onclick="saveApiKey()"
+                        class="flex-1 py-2.5 px-4 rounded-xl rosegold-btn text-xs sm:text-sm font-semibold transition-all">
+                        Sleutel opslaan
+                    </button>
+                    <button type="button" onclick="clearApiKey()"
+                        class="py-2.5 px-3.5 rounded-xl bg-ink-950 hover:bg-red-950/50 text-xs font-medium text-stone-400 hover:text-red-300 border border-white/10 transition-colors">
+                        Wis
+                    </button>
+                </div>
+            </div>
+
+            <!-- Korte uitleg voor op het beginscherm -->
+            <div class="pt-4 space-y-2">
+                <p class="text-xs font-semibold uppercase tracking-wider text-salmon-300/90 flex items-center gap-1.5">
+                    <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+                    <span>Als app op beginscherm zetten</span>
+                </p>
+                <ul class="text-xs text-stone-400 space-y-1.5 leading-relaxed">
+                    <li><strong class="text-stone-200">iPhone (Safari):</strong> Tik op <span class="text-stone-200">Deel</span> → <span class="text-stone-200">Zet op beginscherm</span>.</li>
+                    <li><strong class="text-stone-200">Android (Chrome):</strong> Tik op <span class="text-stone-200">⋮</span> → <span class="text-stone-200">Toevoegen aan startscherm</span>.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="border-t rosegold-border py-5 text-center text-xs tracking-wider text-stone-500">
+        <span class="rosegold-text font-display font-semibold tracking-[0.14em] uppercase">Martine's Sushi</span> • Met liefde samengesteld
+    </footer>
+
+    <script>
+        // ==========================================
+        // 1. CONFIGURATIE & INGREDIËNTEN DATA
+        // ==========================================
+        const apiKey = "";
+        const API_KEY_STORAGE_KEY = 'martines_sushi_api_key_v1';
+        const STORAGE_KEY = 'martines_sushi_menu_v1';
+        const TOGO_STORAGE_KEY = 'martines_sushi_togo_v1';
+        const TOGO_INGREDIENTS_STORAGE_KEY = 'martines_sushi_togo_ingredients_v1';
+
+        function getActiveApiKey() {
+            try {
+                const saved = localStorage.getItem(API_KEY_STORAGE_KEY);
+                if (saved && saved.trim()) return saved.trim();
+            } catch (_) {
+                // Negeer storage fouten in privémodus
+            }
+            return apiKey;
+        }
+
+        const INGREDIENT_CATEGORIES = [
+            {
+                id: 'vis',
+                title: 'Vis & Zeevruchten',
+                icon: '🐟',
+                items: [
+                    'Verse Zalm',
+                    'Tonijn',
+                    'Garnaal (Ebi)',
+                    'Tempura Garnaal',
+                    'Surimi / Krabstick'
+                ]
+            },
+            {
+                id: 'vlees',
+                title: 'Vlees & Ei',
+                icon: '🥩',
+                items: [
+                    'Beef Tataki',
+                    'Tamago (Zoete Omelet)'
+                ]
+            },
+            {
+                id: 'groente',
+                title: 'Groente & Fruit',
+                icon: '🥑',
+                items: [
+                    'Avocado',
+                    'Komkommer',
+                    'Mango',
+                    'Edamame (Sojabonen)',
+                    'Maïs',
+                    'Oshinko (Ingelegde Radijs)',
+                    'Zeewiersalade (Wakame)',
+                    'Lente-ui'
+                ]
+            },
+            {
+                id: 'sauzen',
+                title: 'Toppings & Sauzen',
+                icon: '🥢',
+                items: [
+                    'Japanse mayo',
+                    'Spicy Mayo',
+                    'Teriyaki Saus',
+                    'Sesamdressing / Ponzu',
+                    'Truffel Mayo',
+                    'Roomkaas (Philadelphia)',
+                    'Gefrituurde Uitjes',
+                    'Orange Masago Eitjes (Visseneitjes)',
+                    'Shichimi Togarashi',
+                    'Sesamzaad',
+                    'Tempura Crunch'
+                ]
+            }
+        ];
+
+        const PRESETS = {
+            klassiek: [
+                'Verse Zalm', 'Tonijn', 'Surimi / Krabstick', 'Avocado', 'Komkommer', 'Edamame (Sojabonen)',
+                'Japanse mayo', 'Spicy Mayo', 'Roomkaas (Philadelphia)', 'Sesamzaad'
+            ],
+            luxe: [
+                'Verse Zalm', 'Tonijn', 'Tempura Garnaal', 'Beef Tataki',
+                'Avocado', 'Mango', 'Komkommer', 'Edamame (Sojabonen)', 'Lente-ui', 'Japanse mayo', 'Spicy Mayo',
+                'Teriyaki Saus', 'Sesamdressing / Ponzu', 'Truffel Mayo', 'Gefrituurde Uitjes', 'Orange Masago Eitjes (Visseneitjes)', 'Tempura Crunch'
+            ],
+            veggie: [
+                'Avocado', 'Komkommer', 'Mango', 'Edamame (Sojabonen)', 'Maïs', 'Oshinko (Ingelegde Radijs)', 'Zeewiersalade (Wakame)',
+                'Tamago (Zoete Omelet)', 'Roomkaas (Philadelphia)', 'Japanse mayo', 'Spicy Mayo', 'Sesamdressing / Ponzu',
+                'Gefrituurde Uitjes', 'Sesamzaad', 'Tempura Crunch'
+            ],
+            wis: []
+        };
+
+        const SUSHI_TYPES = [
+            { id: 'Special', label: 'Specials', desc: 'Rijk belegd & opvallend' },
+            { id: 'Inside-Out Roll', label: 'Inside-Out', desc: 'Uramaki, rijst buiten' },
+            { id: 'Nigiri', label: 'Nigiri', desc: 'Puur op rijstbedje' }
+        ];
+
+        const POKEBOWL_TYPES = [
+            { id: 'Signature Bowl', label: 'Signature', desc: 'Rijk gevuld & klassiek' },
+            { id: 'Crunchy Bowl', label: 'Crunchy', desc: 'Extra knapperig & spicy' },
+            { id: 'Fresh & Light', label: 'Fresh & Light', desc: 'Fris, fruitig & licht' }
+        ];
+
+        const DEFAULT_TOGO_ITEMS = [
+            { label: 'Mes', checked: false, isDefault: true },
+            { label: 'Snijplank', checked: false, isDefault: true },
+            { label: 'Sushi mat', checked: false, isDefault: true },
+            { label: 'Groentesnijder', checked: false, isDefault: true },
+            { label: 'Vershoudfolie', checked: false, isDefault: true }
+        ];
+
+        const TOGO_BASIS_CATEGORY = {
+            id: 'basis',
+            title: 'Sushi Basis',
+            icon: '🍚',
+            items: [
+                'Sushirijst',
+                'Norivellen (Zeewier)',
+                'Rijstazijn (Sushi-su)',
+                'Sojasaus',
+                'Wasabi & Ingelegde Gember'
+            ]
+        };
+
+        // ==========================================
+        // 2. APPLICATIE STATE & INITIALISATIE
+        // ==========================================
+        let creationMode = 'sushi'; // 'sushi' of 'pokebowl'
+        let selectedIngredients = new Set(PRESETS.klassiek);
+        let customIngredients = [];
+        let selectedTypesByMode = {
+            sushi: new Set(['Special', 'Inside-Out Roll', 'Nigiri']),
+            pokebowl: new Set(['Signature Bowl', 'Crunchy Bowl', 'Fresh & Light'])
+        };
+        let currentCreations = [];
+        let savedMenu = loadMenuFromStorage();
+        let toGoItems = loadToGoFromStorage();
+        let checkedToGoIngredients = loadToGoIngredientsFromStorage();
+        let desiredCount = 10;
+        let autoGeneratePhotos = true;
+        let isGenerating = false;
+
+        // Wachtrijen voor gelijktijdige fotogeneratie
+        let photoQueue = [];
+        let activePhotoWorkers = 0;
+        let menuPhotoQueue = [];
+        let activeMenuPhotoWorkers = 0;
+        const MAX_CONCURRENT_PHOTOS = 2;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderIngredients();
+            renderSushiTypes();
+            renderCountSelector();
+            updateCounts();
+            renderSavedMenu();
+            renderToGoList();
+            updateApiKeyStatusBadge();
+            initMobileAppIconAndManifest();
+            lucide.createIcons();
+
+            const customInput = document.getElementById('custom-ingredient-input');
+            if (customInput) {
+                customInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        addCustomIngredient();
+                    }
+                });
+            }
+
+            const toGoInput = document.getElementById('togo-custom-input');
+            if (toGoInput) {
+                toGoInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        addCustomToGoItem();
+                    }
+                });
+            }
+        });
+
+        function renderCountSelector() {
+            const container = document.getElementById('count-selector-container');
+            const label = document.getElementById('desired-count-label');
+            if (label) label.textContent = `${desiredCount} ${desiredCount === 1 ? 'stuk' : 'stuks'}`;
+            if (!container) return;
+
+            const quickCounts = [4, 6, 8, 10, 12, 15, 18, 20];
+            container.innerHTML = quickCounts.map(num => {
+                const active = desiredCount === num;
+                return `
+                    <button type="button" onclick="setDesiredCount(${num})"
+                        class="py-1.5 rounded-lg text-xs font-semibold border transition-all ${
+                            active
+                                ? 'bg-salmon-500/20 border-salmon-500 text-salmon-300 shadow-sm'
+                                : 'bg-ink-950/70 border-white/10 text-stone-400 hover:text-washi hover:border-white/25'
+                        }">
+                        ${num}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function setDesiredCount(num) {
+            desiredCount = Math.max(1, Math.min(25, num));
+            renderCountSelector();
+            updateRotateUI();
+        }
+
+        function adjustDesiredCount(delta) {
+            setDesiredCount(desiredCount + delta);
+        }
+
+        function toggleAutoPhotos() {
+            const toggle = document.getElementById('auto-photo-toggle');
+            autoGeneratePhotos = toggle ? toggle.checked : true;
+        }
+
+        // ==========================================
+        // 3. UI RENDERING (INGREDIËNTEN, TYPES, TABS)
+        // ==========================================
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function renderIngredients() {
+            const container = document.getElementById('ingredients-container');
+            if (!container) return;
+
+            const categoriesToRender = [...INGREDIENT_CATEGORIES];
+            if (customIngredients.length > 0) {
+                categoriesToRender.push({
+                    id: 'eigen',
+                    title: 'Eigen Ingrediënten',
+                    icon: '⭐',
+                    items: customIngredients
+                });
+            }
+
+            container.innerHTML = categoriesToRender.map(cat => `
+                <div>
+                    <h3 class="text-xs font-semibold uppercase tracking-wider text-stone-400 mb-2 flex items-center gap-1.5">
+                        <span>${cat.icon}</span>
+                        <span>${escapeHtml(cat.title)}</span>
+                    </h3>
+                    <div class="flex flex-wrap gap-1.5">
+                        ${cat.items.map(item => {
+                            const isSelected = selectedIngredients.has(item);
+                            const safeItem = item.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                            return `
+                                <button type="button" onclick="toggleIngredient('${safeItem}')"
+                                    class="px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-all flex items-center gap-1.5 ${
+                                        isSelected
+                                            ? 'bg-salmon-500/20 border-salmon-500/80 text-washi shadow-sm shadow-salmon-500/10'
+                                            : 'bg-ink-950/70 border-white/10 text-stone-400 hover:text-stone-200 hover:border-white/25'
+                                    }">
+                                    <span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-salmon-400' : 'bg-stone-600'}"></span>
+                                    <span>${escapeHtml(item)}</span>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleIngredient(item) {
+            if (selectedIngredients.has(item)) {
+                selectedIngredients.delete(item);
+            } else {
+                selectedIngredients.add(item);
+            }
+            renderIngredients();
+            updateCounts();
+        }
+
+        function applyPreset(presetKey) {
+            const list = PRESETS[presetKey];
+            if (!list) return;
+            selectedIngredients = new Set(list);
+            renderIngredients();
+            updateCounts();
+            const labels = {
+                klassiek: 'Klassieke Basis geladen!',
+                luxe: 'Luxe Avond ingrediënten geladen!',
+                veggie: 'Veggie selectie geladen!',
+                wis: 'Alle ingrediënten gewist.'
+            };
+            showToast(labels[presetKey] || 'Selectie bijgewerkt.', 'info');
+        }
+
+        function addCustomIngredient() {
+            const input = document.getElementById('custom-ingredient-input');
+            if (!input) return;
+            const raw = input.value.trim();
+            if (!raw) return;
+
+            const allExisting = [
+                ...INGREDIENT_CATEGORIES.flatMap(c => c.items),
+                ...customIngredients
+            ];
+            const existingMatch = allExisting.find(i => i.toLowerCase() === raw.toLowerCase());
+
+            if (existingMatch) {
+                selectedIngredients.add(existingMatch);
+            } else {
+                customIngredients.push(raw);
+                selectedIngredients.add(raw);
+            }
+
+            input.value = '';
+            renderIngredients();
+            renderToGoIngredientsList();
+            updateCounts();
+            showToast(`"${existingMatch || raw}" toegevoegd!`, 'success');
+        }
+
+        // ==========================================
+        // 4. NETWERK HELPER MET RETRY
+        // ==========================================
+        async function fetchWithRetry(url, options, maxRetries = 2) {
+            let lastError = null;
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (response.ok) {
+                        return response;
+                    }
+                    if (response.status >= 400 && response.status < 500 && response.status !== 429) {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+                    lastError = new Error(`HTTP ${response.status}`);
+                } catch (err) {
+                    lastError = err;
+                    if (err.message && /^HTTP 4(?!29)\d\d$/.test(err.message)) {
+                        throw err;
+                    }
+                }
+                if (attempt < maxRetries) {
+                    await new Promise(resolve => setTimeout(resolve, 700 * (attempt + 1)));
+                }
+            }
+            throw lastError || new Error('Netwerkverzoek mislukt');
+        }
+
+        function getActiveTypeList() {
+            return creationMode === 'pokebowl' ? POKEBOWL_TYPES : SUSHI_TYPES;
+        }
+
+        function getActiveSelectedTypes() {
+            return selectedTypesByMode[creationMode];
+        }
+
+        function setCreationMode(mode) {
+            if (mode !== 'sushi' && mode !== 'pokebowl') return;
+            if (creationMode === mode) return;
+
+            creationMode = mode;
+
+            const sushiBtn = document.getElementById('mode-btn-sushi');
+            const pokeBtn = document.getElementById('mode-btn-pokebowl');
+            const baseNote = document.getElementById('ingredients-base-note');
+            const typesLabel = document.getElementById('types-section-label');
+            const genBtnLabel = document.getElementById('generate-btn-label');
+            const emptyIcon = document.getElementById('empty-state-icon');
+            const emptyTitle = document.getElementById('empty-state-title');
+            const emptyDesc = document.getElementById('empty-state-desc');
+
+            const isPoke = mode === 'pokebowl';
+
+            if (sushiBtn && pokeBtn) {
+                sushiBtn.className = `py-2.5 px-3 rounded-lg text-xs sm:text-sm transition-all flex items-center justify-center gap-2 ${
+                    !isPoke ? 'font-semibold rosegold-btn' : 'font-medium text-stone-300 hover:text-salmon-300'
+                }`;
+                pokeBtn.className = `py-2.5 px-3 rounded-lg text-xs sm:text-sm transition-all flex items-center justify-center gap-2 ${
+                    isPoke ? 'font-semibold rosegold-btn' : 'font-medium text-stone-300 hover:text-salmon-300'
+                }`;
+            }
+
+            if (baseNote) {
+                baseNote.textContent = isPoke
+                    ? 'Sushirijst & sojasaus/basis zijn standaard aanwezig.'
+                    : 'Sushirijst & nori zijn standaard aanwezig.';
+            }
+            if (typesLabel) {
+                typesLabel.textContent = isPoke ? 'Gewenste pokébowl-stijlen' : 'Gewenste sushi-types';
+            }
+            if (genBtnLabel) {
+                genBtnLabel.textContent = isPoke ? 'Bedenk Pokébowl Creaties' : 'Bedenk Sushi Creaties';
+            }
+            if (emptyIcon) emptyIcon.textContent = isPoke ? '🥗' : '🍱';
+            if (emptyTitle) emptyTitle.textContent = isPoke ? 'Klaar voor een heerlijke bowl?' : 'Klaar om te rollen?';
+            if (emptyDesc) {
+                emptyDesc.innerHTML = isPoke
+                    ? 'Vink links de ingrediënten aan die je in huis hebt en klik op <strong class="text-salmon-300">Bedenk Pokébowl Creaties</strong>. Onze AI-chef stelt direct kleurrijke, uitgebalanceerde pokébowls voor.'
+                    : 'Vink links de ingrediënten aan die je in huis hebt (of kies een snelle voorselectie) en klik op <strong class="text-salmon-300">Bedenk Sushi Creaties</strong>. Onze AI-chef stelt direct verrassende, smaakvolle combinaties voor.';
+            }
+
+            renderSushiTypes();
+            showToast(isPoke ? 'Modus gewisseld naar Pokébowl 🥗' : 'Modus gewisseld naar Sushi 🍣', 'info');
+        }
+
+        function renderSushiTypes() {
+            const container = document.getElementById('sushi-types-container');
+            if (!container) return;
+
+            const typeList = getActiveTypeList();
+            const activeSelected = getActiveSelectedTypes();
+
+            container.innerHTML = typeList.map(type => {
+                const active = activeSelected.has(type.id);
+                return `
+                    <button type="button" onclick="toggleSushiType('${type.id}')"
+                        class="p-2.5 rounded-xl border text-left transition-all ${
+                            active
+                                ? 'bg-gold-500/15 border-gold-500/60 text-washi'
+                                : 'bg-ink-950/70 border-white/10 text-stone-400 hover:border-white/25'
+                        }">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-xs font-semibold">${escapeHtml(type.label)}</span>
+                            <span class="w-2 h-2 rounded-full ${active ? 'bg-gold-400' : 'bg-stone-600'}"></span>
+                        </div>
+                        <span class="block text-[10px] text-stone-400 mt-0.5 leading-tight">${escapeHtml(type.desc)}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function toggleSushiType(typeId) {
+            const activeSelected = getActiveSelectedTypes();
+            if (activeSelected.has(typeId)) {
+                if (activeSelected.size === 1) {
+                    showToast(`Kies minimaal één ${creationMode === 'pokebowl' ? 'pokébowl-stijl' : 'sushi-type'}.`, 'error');
+                    return;
+                }
+                activeSelected.delete(typeId);
+            } else {
+                activeSelected.add(typeId);
+            }
+            renderSushiTypes();
+        }
+
+        function switchTab(tab) {
+            const studioView = document.getElementById('view-studio');
+            const menuView = document.getElementById('view-menu');
+            const togoView = document.getElementById('view-togo');
+            const studioTab = document.getElementById('tab-studio');
+            const menuTab = document.getElementById('tab-menu');
+            const togoTab = document.getElementById('tab-togo');
+
+            const activeClass = 'px-2 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1 sm:gap-2 rosegold-btn';
+            const inactiveClass = 'px-2 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1 sm:gap-2 text-stone-300 hover:text-salmon-300';
+
+            studioView.classList.add('hidden');
+            menuView.classList.add('hidden');
+            togoView.classList.add('hidden');
+
+            studioTab.className = inactiveClass;
+            menuTab.className = inactiveClass;
+            togoTab.className = inactiveClass;
+
+            if (tab === 'menu') {
+                menuView.classList.remove('hidden');
+                menuTab.className = activeClass;
+                renderSavedMenu();
+                ensureMenuPhotos();
+            } else if (tab === 'togo') {
+                togoView.classList.remove('hidden');
+                togoTab.className = activeClass;
+                renderToGoList();
+            } else {
+                studioView.classList.remove('hidden');
+                studioTab.className = activeClass;
+            }
+            lucide.createIcons();
+        }
+
+        function updateCounts() {
+            const selectedBadge = document.getElementById('selected-count-badge');
+            if (selectedBadge) {
+                selectedBadge.textContent = `${selectedIngredients.size} gekozen`;
+            }
+            const menuBadge = document.getElementById('menu-badge');
+            if (menuBadge) {
+                menuBadge.textContent = String(savedMenu.length);
+            }
+        }
+
+        function updateRotateUI() {
+            const pinnedCount = currentCreations.filter(c => c.pinned).length;
+            const rotateLabel = document.getElementById('rotate-btn-label');
+            const unlockBtn = document.getElementById('unlock-all-btn');
+            const subtitle = document.getElementById('results-subtitle');
+
+            if (unlockBtn) {
+                unlockBtn.classList.toggle('hidden', pinnedCount === 0);
+            }
+
+            if (rotateLabel) {
+                const slotsToFill = Math.max(0, desiredCount - pinnedCount);
+                if (pinnedCount > 0 && slotsToFill > 0) {
+                    rotateLabel.textContent = `Rouleer overige (${slotsToFill})`;
+                } else if (pinnedCount >= desiredCount) {
+                    rotateLabel.textContent = 'Alles staat vast';
+                } else {
+                    rotateLabel.textContent = `Rouleer alle ${desiredCount}`;
+                }
+            }
+
+            if (subtitle) {
+                if (pinnedCount > 0) {
+                    subtitle.textContent = `${pinnedCount} vastgezet • Klik op 'Rouleer overige' om de rest te vernieuwen.`;
+                } else {
+                    subtitle.textContent = 'Zet je favorieten vast met de pin en rouleer de rest voor nieuwe ideeën.';
+                }
+            }
+        }
+
+        // ==========================================
+        // 5. AI SUSHI & POKÉBOWL GENERATIE, VASTZETTEN & ROULEREN
+        // ==========================================
+        function buildSushiPrompt(count, excludeNames = []) {
+            const ingList = Array.from(selectedIngredients).join(', ');
+            const typeList = Array.from(getActiveSelectedTypes()).join(', ');
+            const isPoke = creationMode === 'pokebowl';
+            const excludeText = excludeNames.length > 0
+                ? `\nVERMIJD deze reeds bestaande namen/gerechten zodat elk voorstel nieuw is: ${excludeNames.join(', ')}.`
+                : '';
+
+            if (isPoke) {
+                return `Je bent een creatieve, professionele chef voor "Martine's Sushi" die gespecialiseerd is in luxe Japanse/Hawaïaanse pokébowls.
+Bedenk exact ${count} unieke, culinair kloppende POKÉBOWL-creaties met ALLEEN deze beschikbare ingrediënten (plus standaard sushirijst en basis sojasaus):
+Beschikbare ingrediënten: ${ingList}
+Gewenste pokébowl-stijlen om te gebruiken: ${typeList}${excludeText}
+
+Belangrijke regels:
+1. Alle smaken, kleuren en texturen moeten culinair perfect in balans zijn (eiwit, fris/groente, romig, dressing en crunch).
+2. Vermeld bij "ingredients" precies welke ingrediënten uit de lijst in de bowl zitten.
+3. Schrijf alles in aantrekkelijk Nederlands, behalve "image_prompt" (die moet in het Engels zijn voor food-fotografie).
+4. Geef UITSLUITEND een geldig JSON-array terug met exact ${count} objecten zonder extra tekst of markdown.
+
+Elke item heeft exact deze velden:
+{
+  "name": "Pakkende pokébowl naam",
+  "type": "Signature Bowl" | "Crunchy Bowl" | "Fresh & Light",
+  "description": "Korte, smakelijke beschrijving (1-2 zinnen) waarom deze bowl zo lekker is.",
+  "ingredients": ["ingrediënt 1", "ingrediënt 2"],
+  "flavor_profile": "Bijv. Fris, romig & knapperig",
+  "chef_tip": "Korte praktische opmaak-, marineer- of serveertip.",
+  "image_prompt": "Short vivid English overhead food photography description of this exact colorful poke bowl in a dark matte ceramic bowl on a slate table"
+}`;
+            }
+
+            return `Je bent een creatieve, professionele Japanse sushi-chef voor "Martine's Sushi".
+Bedenk exact ${count} unieke, culinair kloppende sushi-creaties met ALLEEN deze beschikbare ingrediënten (plus standaard sushirijst, nori, sojasaus, gember en wasabi):
+Beschikbare ingrediënten: ${ingList}
+Gewenste sushi-types om te gebruiken: ${typeList}${excludeText}
+
+Belangrijke regels:
+1. Alle smaken en texturen moeten culinair perfect in balans zijn (vet, fris, umami, krokant). Geen vreemde of onlogische combinaties.
+2. Vermeld bij "ingredients" precies welke ingrediënten uit de lijst erin zitten.
+3. Schrijf alles in aantrekkelijk Nederlands, behalve "image_prompt" (die moet in het Engels zijn voor food-fotografie).
+4. Geef UITSLUITEND een geldig JSON-array terug met exact ${count} objecten zonder extra tekst of markdown.
+
+Elke item heeft exact deze velden:
+{
+  "name": "Pakkende sushi naam",
+  "type": "Special" | "Inside-Out Roll" | "Nigiri",
+  "description": "Korte, smakelijke beschrijving (1-2 zinnen) waarom deze smaakcombinatie geweldig werkt.",
+  "ingredients": ["ingrediënt 1", "ingrediënt 2"],
+  "flavor_profile": "Bijv. Romig, fris & licht pittig",
+  "chef_tip": "Korte praktische roltip of serveertip.",
+  "image_prompt": "Short vivid English food photography description of this exact sushi on a dark Japanese slate plate"
+}`;
+        }
+
+        async function requestAiSushiBatch(count, excludeNames = []) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${getActiveApiKey()}`;
+            const res = await fetchWithRetry(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: buildSushiPrompt(count, excludeNames) }] }],
+                    generationConfig: {
+                        temperature: 0.9,
+                        responseMimeType: 'application/json'
+                    }
+                })
+            }, 2);
+
+            const data = await res.json();
+            const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            const cleaned = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
+            const parsed = JSON.parse(cleaned);
+
+            if (!Array.isArray(parsed) || parsed.length === 0) {
+                throw new Error('Geen geldige sushi-lijst ontvangen van de AI.');
+            }
+            return parsed;
+        }
+
+        async function generateSushiCreations() {
+            if (isGenerating) return;
+
+            if (selectedIngredients.size < 2) {
+                showToast(`Kies minimaal 2 ingrediënten om lekkere ${creationMode === 'pokebowl' ? 'pokébowls' : 'sushi'} te bedenken.`, 'error');
+                return;
+            }
+
+            const pinnedItems = currentCreations.filter(c => c.pinned);
+            const neededCount = Math.max(0, desiredCount - pinnedItems.length);
+
+            if (neededCount === 0) {
+                showToast('Al je sushi-voorstellen staan vast! Maak er eerst een los of verhoog het aantal.', 'info');
+                return;
+            }
+
+            isGenerating = true;
+            setGenerationLoading(true, neededCount, pinnedItems.length);
+
+            const pinnedIds = new Set(pinnedItems.map(p => p.id));
+            photoQueue = photoQueue.filter(id => pinnedIds.has(id));
+
+            try {
+                const excludeNames = [
+                    ...pinnedItems.map(p => p.name),
+                    ...currentCreations.filter(c => !c.pinned).map(c => c.name)
+                ];
+                const newBatch = await requestAiSushiBatch(neededCount, excludeNames);
+
+                const defaultType = Array.from(getActiveSelectedTypes())[0] || (creationMode === 'pokebowl' ? 'Signature Bowl' : 'Special');
+                const formattedNew = newBatch.slice(0, neededCount).map((item, idx) => ({
+                    id: `sushi_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 7)}`,
+                    mode: creationMode,
+                    name: item.name || `Chef's Special #${idx + 1}`,
+                    type: item.type || defaultType,
+                    description: item.description || (creationMode === 'pokebowl'
+                        ? 'Een uitgebalanceerde huisgemaakte pokébowl.'
+                        : 'Een uitgebalanceerde huisgemaakte sushi-creatie.'),
+                    ingredients: Array.isArray(item.ingredients) ? item.ingredients : [],
+                    flavor_profile: item.flavor_profile || 'Vol van smaak & in balans',
+                    chef_tip: item.chef_tip || 'Serveer direct voor de beste textuur.',
+                    image_prompt: item.image_prompt || '',
+                    imageUrl: null,
+                    imageSvg: null,
+                    imageLoading: false,
+                    rotating: false,
+                    pinned: false
+                }));
+
+                currentCreations = [...pinnedItems, ...formattedNew];
+                renderResults();
+                updateRotateUI();
+
+                if (autoGeneratePhotos) {
+                    formattedNew.forEach(item => enqueuePhoto(item.id));
+                }
+
+                const dishWord = creationMode === 'pokebowl' ? 'pokébowl-creaties' : 'sushi-creaties';
+                showToast(
+                    pinnedItems.length > 0
+                        ? `${formattedNew.length} nieuwe voorstellen gerouleerd (${pinnedItems.length} vastgehouden)!`
+                        : `${formattedNew.length} heerlijke ${dishWord} bedacht!`,
+                    'success'
+                );
+            } catch (error) {
+                console.error('Fout bij genereren sushi:', error);
+                const isAuthErr = error && error.message && /HTTP (400|401|403)/.test(error.message);
+                if (isAuthErr && !getActiveApiKey()) {
+                    showToast('Vul eerst je Gemini API-sleutel in via het ⚙️ tandwieltje rechtsboven.', 'error');
+                } else {
+                    showToast('Het bedenken lukte even niet. Controleer je verbinding of API-sleutel.', 'error');
+                }
+                if (currentCreations.length === 0) {
+                    document.getElementById('empty-state').classList.remove('hidden');
+                } else {
+                    document.getElementById('results-wrapper').classList.remove('hidden');
+                }
+            } finally {
+                isGenerating = false;
+                setGenerationLoading(false);
+            }
+        }
+
+        function setGenerationLoading(loading, count = 4, pinnedCount = 0) {
+            const generateBtn = document.getElementById('generate-btn');
+            const rotateBtn = document.getElementById('rotate-btn');
+            const emptyState = document.getElementById('empty-state');
+            const loadingState = document.getElementById('loading-state');
+            const resultsWrapper = document.getElementById('results-wrapper');
+            const statusText = document.getElementById('loading-status-text');
+            const skeletons = document.getElementById('loading-skeletons');
+
+            if (generateBtn) generateBtn.disabled = loading;
+            if (rotateBtn) rotateBtn.disabled = loading;
+
+            if (loading) {
+                if (emptyState) emptyState.classList.add('hidden');
+                if (resultsWrapper) resultsWrapper.classList.add('hidden');
+                if (loadingState) loadingState.classList.remove('hidden');
+
+                if (statusText) {
+                    const dishLabel = creationMode === 'pokebowl' ? 'pokébowl-combinaties' : 'sushi-combinaties';
+                    statusText.textContent = pinnedCount > 0
+                        ? `De chef houdt je ${pinnedCount} favoriet(en) vast en bedenkt ${count} nieuwe voorstellen...`
+                        : `De chef slijpt de messen en bedenkt ${count} smaakvolle ${dishLabel}...`;
+                }
+
+                if (skeletons) {
+                    const skelCount = Math.min(count, 6);
+                    skeletons.innerHTML = Array.from({ length: skelCount }).map(() => `
+                        <div class="bg-ink-900 border border-white/10 rounded-2xl overflow-hidden">
+                            <div class="h-44 shimmer-bg"></div>
+                            <div class="p-5 space-y-3">
+                                <div class="h-5 w-2/3 rounded shimmer-bg"></div>
+                                <div class="h-3 w-full rounded shimmer-bg"></div>
+                                <div class="h-3 w-4/5 rounded shimmer-bg"></div>
+                                <div class="flex gap-2 pt-2">
+                                    <div class="h-6 w-16 rounded-full shimmer-bg"></div>
+                                    <div class="h-6 w-20 rounded-full shimmer-bg"></div>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            } else {
+                if (loadingState) loadingState.classList.add('hidden');
+                if (currentCreations.length > 0 && resultsWrapper) {
+                    resultsWrapper.classList.remove('hidden');
+                }
+            }
+            lucide.createIcons();
+        }
+
+        function togglePinSushi(id) {
+            const item = currentCreations.find(c => c.id === id);
+            if (!item) return;
+            item.pinned = !item.pinned;
+            renderResults();
+            updateRotateUI();
+            showToast(
+                item.pinned ? `"${item.name}" vastgezet!` : `"${item.name}" losgemaakt.`,
+                'info'
+            );
+        }
+
+        function unlockAllSushi() {
+            currentCreations.forEach(c => { c.pinned = false; });
+            renderResults();
+            updateRotateUI();
+            showToast('Alle voorstellen zijn weer losgemaakt.', 'info');
+        }
+
+        async function rotateSingleSushi(id) {
+            const idx = currentCreations.findIndex(c => c.id === id);
+            if (idx === -1) return;
+            const target = currentCreations[idx];
+            if (target.rotating || target.pinned) return;
+
+            if (selectedIngredients.size < 2) {
+                showToast('Kies minimaal 2 ingrediënten.', 'error');
+                return;
+            }
+
+            target.rotating = true;
+            renderResults();
+
+            try {
+                const excludeNames = currentCreations.map(c => c.name);
+                const [replacement] = await requestAiSushiBatch(1, excludeNames);
+
+                const newItem = {
+                    id: `sushi_${Date.now()}_single_${Math.random().toString(36).slice(2, 7)}`,
+                    mode: creationMode,
+                    name: replacement.name || 'Nieuwe Chef Special',
+                    type: replacement.type || target.type,
+                    description: replacement.description || 'Een verrassend nieuw voorstel van de chef.',
+                    ingredients: Array.isArray(replacement.ingredients) ? replacement.ingredients : [],
+                    flavor_profile: replacement.flavor_profile || 'Vol van smaak',
+                    chef_tip: replacement.chef_tip || 'Direct serveren.',
+                    image_prompt: replacement.image_prompt || '',
+                    imageUrl: null,
+                    imageSvg: null,
+                    imageLoading: false,
+                    rotating: false,
+                    pinned: false
+                };
+
+                currentCreations[idx] = newItem;
+                renderResults();
+                updateRotateUI();
+
+                if (autoGeneratePhotos) {
+                    enqueuePhoto(newItem.id);
+                }
+                showToast(`Vervangen door "${newItem.name}"!`, 'success');
+            } catch (err) {
+                console.error('Fout bij enkel rouleren:', err);
+                target.rotating = false;
+                renderResults();
+                showToast('Kon dit voorstel niet rouleren. Probeer het nog eens.', 'error');
+            }
+        }
+
+        function renderResults() {
+            const grid = document.getElementById('results-grid');
+            const wrapper = document.getElementById('results-wrapper');
+            const emptyState = document.getElementById('empty-state');
+            if (!grid) return;
+
+            if (currentCreations.length === 0) {
+                if (wrapper) wrapper.classList.add('hidden');
+                if (emptyState) emptyState.classList.remove('hidden');
+                return;
+            }
+
+            if (emptyState) emptyState.classList.add('hidden');
+            if (wrapper) wrapper.classList.remove('hidden');
+
+            grid.innerHTML = currentCreations.map(item => {
+                const isSaved = savedMenu.some(m => m.name === item.name);
+                const cardBorder = item.pinned
+                    ? 'border-gold-400/70 ring-1 ring-gold-400/30 shadow-gold-500/10'
+                    : 'border-white/10 hover:border-white/20';
+
+                let mediaHtml = '';
+                if (item.imageUrl) {
+                    mediaHtml = `<img src="${item.imageUrl}" alt="${escapeHtml(item.name)}" class="w-full h-48 object-cover">`;
+                } else if (item.imageSvg) {
+                    mediaHtml = `<div class="w-full h-48 bg-ink-950 flex items-center justify-center overflow-hidden">${item.imageSvg}</div>`;
+                } else if (item.imageLoading) {
+                    mediaHtml = `
+                        <div class="w-full h-48 shimmer-bg flex flex-col items-center justify-center gap-2 text-stone-300">
+                            <i data-lucide="camera" class="w-6 h-6 text-salmon-400 animate-pulse"></i>
+                            <span class="text-xs font-medium">Foto wordt gemaakt...</span>
+                        </div>
+                    `;
+                } else {
+                    mediaHtml = `
+                        <div class="w-full h-48 bg-ink-950/80 flex flex-col items-center justify-center gap-2.5 p-4 text-center">
+                            <span class="text-3xl opacity-70">🍣</span>
+                            <button type="button" onclick="generateSushiPhoto('${item.id}', true)"
+                                class="px-3.5 py-2 rounded-xl bg-ink-800 hover:bg-ink-700 text-xs font-medium text-washi border border-white/10 flex items-center gap-1.5 transition-colors">
+                                <i data-lucide="camera" class="w-3.5 h-3.5 text-salmon-400"></i>
+                                <span>Maak foto van deze sushi</span>
+                            </button>
+                        </div>
+                    `;
+                }
+
+                return `
+                    <article class="bg-ink-900/95 border ${cardBorder} rounded-2xl overflow-hidden flex flex-col justify-between shadow-xl transition-all animate-fade-in ${item.rotating ? 'opacity-60 pointer-events-none' : ''}">
+                        <div>
+                            <!-- Afbeelding / Header -->
+                            <div class="relative overflow-hidden border-b border-white/5">
+                                ${mediaHtml}
+
+                                <!-- Type Badge -->
+                                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] uppercase tracking-wider font-bold bg-ink-950/85 text-gold-400 border border-gold-500/30 backdrop-blur-md">
+                                    ${escapeHtml(item.type)}
+                                </span>
+
+                                <!-- Top-Rechts Acties: Enkel Rouleren & Hartje -->
+                                <div class="absolute top-3 right-3 flex items-center gap-1.5">
+                                    ${!item.pinned ? `
+                                        <button type="button" onclick="rotateSingleSushi('${item.id}')"
+                                            class="p-2 rounded-xl bg-ink-950/80 hover:bg-ink-800 text-stone-300 hover:text-salmon-400 border border-white/15 backdrop-blur-md transition-colors"
+                                            title="Rouleer alleen deze sushi">
+                                            <i data-lucide="dices" class="w-4 h-4 ${item.rotating ? 'animate-spin' : ''}"></i>
+                                        </button>
+                                    ` : ''}
+                                    <button type="button" onclick="toggleSaveToMenu('${item.id}')"
+                                        class="p-2 rounded-xl backdrop-blur-md border transition-colors ${
+                                            isSaved
+                                                ? 'bg-salmon-500 text-white border-salmon-400 shadow-md shadow-salmon-500/30'
+                                                : 'bg-ink-950/80 hover:bg-ink-800 text-stone-300 hover:text-salmon-400 border-white/15'
+                                        }"
+                                        title="${isSaved ? 'Verwijder van Mijn Menu' : 'Bewaar op Mijn Menu'}">
+                                        <i data-lucide="heart" class="w-4 h-4 ${isSaved ? 'fill-current' : ''}"></i>
+                                    </button>
+                                </div>
+
+                                ${item.pinned ? `
+                                    <span class="absolute bottom-2.5 left-3 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-gold-500/90 text-ink-950 flex items-center gap-1 shadow">
+                                        <i data-lucide="pin" class="w-3 h-3"></i>
+                                        <span>Vastgezet</span>
+                                    </span>
+                                ` : ''}
+                            </div>
+
+                            <!-- Inhoud -->
+                            <div class="p-5 space-y-3.5">
+                                <div>
+                                    <h3 class="font-serif text-xl font-bold text-washi leading-snug">${escapeHtml(item.name)}</h3>
+                                    <p class="text-xs font-medium text-salmon-400 mt-0.5 flex items-center gap-1.5">
+                                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                                        <span>${escapeHtml(item.flavor_profile)}</span>
+                                    </p>
+                                </div>
+
+                                <p class="text-sm text-stone-300 leading-relaxed">${escapeHtml(item.description)}</p>
+
+                                <!-- Ingrediënten Chips -->
+                                <div>
+                                    <p class="text-[10px] uppercase tracking-wider text-stone-500 font-semibold mb-1.5">Ingrediënten</p>
+                                    <div class="flex flex-wrap gap-1.5">
+                                        ${(item.ingredients || []).map(ing => `
+                                            <span class="px-2.5 py-1 rounded-lg text-xs bg-ink-950 text-stone-200 border border-white/10">
+                                                ${escapeHtml(ing)}
+                                            </span>
+                                        `).join('')}
+                                    </div>
+                                </div>
+
+                                <!-- Chef Tip -->
+                                <div class="p-3 rounded-xl bg-ink-950/70 border border-white/5 text-xs text-stone-400 leading-relaxed">
+                                    <strong class="text-gold-400">Chef's tip:</strong> ${escapeHtml(item.chef_tip)}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Onderste Actiebalk -->
+                        <div class="px-5 py-3.5 bg-ink-950/50 border-t border-white/5 flex items-center justify-between gap-2">
+                            <button type="button" onclick="togglePinSushi('${item.id}')"
+                                class="flex-1 py-2 px-3 rounded-xl text-xs font-semibold border transition-all flex items-center justify-center gap-1.5 ${
+                                    item.pinned
+                                        ? 'bg-gold-500/20 border-gold-400/60 text-gold-300'
+                                        : 'bg-ink-800/80 hover:bg-ink-700 border-white/10 text-stone-200'
+                                }">
+                                <i data-lucide="${item.pinned ? 'pin-off' : 'pin'}" class="w-3.5 h-3.5"></i>
+                                <span>${item.pinned ? 'Maak los' : 'Zet vast'}</span>
+                            </button>
+                            <button type="button" onclick="toggleSaveToMenu('${item.id}')"
+                                class="flex-1 py-2 px-3 rounded-xl text-xs font-semibold border transition-all flex items-center justify-center gap-1.5 ${
+                                    isSaved
+                                        ? 'bg-salmon-500/20 border-salmon-500/60 text-salmon-300'
+                                        : 'bg-ink-800/80 hover:bg-ink-700 border-white/10 text-stone-200'
+                                }">
+                                <i data-lucide="${isSaved ? 'check' : 'plus'}" class="w-3.5 h-3.5"></i>
+                                <span>${isSaved ? 'Op menu' : 'Op menu'}</span>
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // 6. FOTO GENERATIE WACHTRIJ & FALLBACKS
+        // ==========================================
+        const CURATED_FOOD_PHOTOS = {
+            nigiri: [
+                'https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=800&h=500&fit=crop&q=85',
+                'https://images.unsplash.com/photo-1617196034796-73dfa7b1fd56?w=800&h=500&fit=crop&q=85',
+                'https://images.unsplash.com/photo-1583623025817-d180a2221d0a?w=800&h=500&fit=crop&q=85',
+                'https://images.unsplash.com/photo-1553621042-f6e147245754?w=800&h=500&fit=crop&q=85'
+            ],
+            roll: [
+                'https://images.unsplash.com/photo-1579584425555-c3ce17fd4351?w=800&h=500&fit=crop&q=85',
+                'https://images.unsplash.com/photo-1611143669185-af224c5e3252?w=800&h=500&fit=crop&q=85',
+                'https://images.unsplash.com/photo-1562802378-59658231443f?w=800&h=500&fit=crop&q=85',
+                'https://images.unsplash.com/photo-1563612116625-3012372fccce?w=800&h=500&fit=crop&q=85',
+                'https://images.unsplash.com/photo-1607301406259-dfb186e15de8?w=800&h=500&fit=crop&q=85',
+                'https://images.unsplash.com/photo-1559410545-0bdcd187e0a6?w=800&h=500&fit=crop&q=85'
+            ],
+            pokebowl: [
+                'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800&h=500&fit=crop&q=85',
+                'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=800&h=500&fit=crop&q=85',
+                'https://images.unsplash.com/photo-1607301406259-dfb186e15de8?w=800&h=500&fit=crop&q=85',
+                'https://images.unsplash.com/photo-1559410545-0bdcd187e0a6?w=800&h=500&fit=crop&q=85'
+            ]
+        };
+
+        function pickCuratedFoodPhoto(item) {
+            const typeLower = (item.type || '').toLowerCase();
+            const isBowl = item.mode === 'pokebowl' || typeLower.includes('bowl') || typeLower.includes('fresh');
+            const isNigiri = typeLower.includes('nigiri');
+
+            let pool = [];
+            if (isBowl) {
+                pool = [...CURATED_FOOD_PHOTOS.pokebowl];
+            } else if (isNigiri) {
+                pool = [...CURATED_FOOD_PHOTOS.nigiri, ...CURATED_FOOD_PHOTOS.roll];
+            } else {
+                pool = [...CURATED_FOOD_PHOTOS.roll, ...CURATED_FOOD_PHOTOS.nigiri];
+            }
+
+            // Vermijd dubbele foto's op het huidige scherm
+            const usedUrls = new Set([
+                ...currentCreations.map(c => c.imageUrl).filter(Boolean),
+                ...savedMenu.map(m => m.imageUrl).filter(Boolean)
+            ]);
+
+            const unused = pool.filter(url => !usedUrls.has(url));
+            const candidates = unused.length > 0 ? unused : pool;
+
+            // Deterministische maar gevarieerde keuze op basis van de gerechtnaam
+            const seedStr = `${item.name || ''}_${item.type || ''}`;
+            let hash = 0;
+            for (let i = 0; i < seedStr.length; i++) {
+                hash = ((hash << 5) - hash) + seedStr.charCodeAt(i);
+                hash |= 0;
+            }
+            return candidates[Math.abs(hash) % candidates.length];
+        }
+
+        function enqueuePhoto(id) {
+            if (!photoQueue.includes(id)) {
+                photoQueue.push(id);
+            }
+            processPhotoQueue();
+        }
+
+        function processPhotoQueue() {
+            while (activePhotoWorkers < MAX_CONCURRENT_PHOTOS && photoQueue.length > 0) {
+                const nextId = photoQueue.shift();
+                const item = currentCreations.find(c => c.id === nextId);
+                if (!item || item.imageUrl || item.imageSvg || item.imageLoading) {
+                    continue;
+                }
+                activePhotoWorkers++;
+                generateSushiPhoto(nextId, false).finally(() => {
+                    activePhotoWorkers--;
+                    processPhotoQueue();
+                });
+            }
+        }
+
+        async function fetchSushiPhotoAsset(item) {
+            const isBowl = item.mode === 'pokebowl' || /bowl|fresh/i.test(item.type || '');
+            const basePrompt = item.image_prompt || (isBowl
+                ? `${item.name} (${item.type}) colorful poke bowl with ${(item.ingredients || []).join(', ')} in a dark matte ceramic bowl, moody Japanese restaurant lighting`
+                : `${item.name} (${item.type}) sushi with ${(item.ingredients || []).join(', ')} on a dark slate plate, warm moody Japanese restaurant lighting`);
+            const prompt = `${basePrompt}. High-end Japanese restaurant food photography, appetizing, ultra-sharp, no text, no watermarks.`;
+            const activeKey = getActiveApiKey();
+
+            // Poging 1: Actuele Gemini Image modellen (Nano Banana 2 / Gemini 2.5 Flash Image)
+            const geminiImageModels = [
+                'gemini-3.1-flash-image',
+                'gemini-3.1-flash-lite-image',
+                'gemini-2.5-flash-image'
+            ];
+
+            for (const model of geminiImageModels) {
+                try {
+                    const geminiImgUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${activeKey}`;
+                    const res = await fetchWithRetry(geminiImgUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            contents: [{ parts: [{ text: prompt }] }],
+                            generationConfig: { responseModalities: ['IMAGE'] }
+                        })
+                    }, 0);
+                    const data = await res.json();
+                    const parts = data?.candidates?.[0]?.content?.parts || [];
+                    const imgPart = parts.find(p => p.inlineData && p.inlineData.data);
+                    if (imgPart) {
+                        const mime = imgPart.inlineData.mimeType || 'image/png';
+                        return { imageUrl: `data:${mime};base64,${imgPart.inlineData.data}`, imageSvg: null, usedFallback: false };
+                    }
+                } catch (_) {
+                    // Probeer volgend beeldmodel
+                }
+            }
+
+            // Poging 2: Imagen 3 (voor omgevingen waar dit endpoint beschikbaar is)
+            try {
+                const imgUrl = `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${activeKey}`;
+                const res = await fetchWithRetry(imgUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        instances: [{ prompt }],
+                        parameters: { sampleCount: 1, aspectRatio: '16:9' }
+                    })
+                }, 0);
+                const data = await res.json();
+                const b64 = data?.predictions?.[0]?.bytesBase64Encoded;
+                if (b64) {
+                    return { imageUrl: `data:image/png;base64,${b64}`, imageSvg: null, usedFallback: false };
+                }
+            } catch (_) {
+                // Ga door naar echte restaurant food-fotografie fallback
+            }
+
+            // Poging 3 (Gratis tier fallback): Echte, haarscherpe restaurantfoto passend bij het gerechtstype
+            const curatedPhotoUrl = pickCuratedFoodPhoto(item);
+            if (curatedPhotoUrl) {
+                return { imageUrl: curatedPhotoUrl, imageSvg: null, usedFallback: true };
+            }
+
+            return { imageUrl: null, imageSvg: buildFallbackSushiSvg(item), usedFallback: true };
+        }
+
+        async function generateSushiPhoto(id, isManual = false) {
+            const item = currentCreations.find(c => c.id === id);
+            if (!item || item.imageLoading) return;
+
+            item.imageLoading = true;
+            renderResults();
+
+            try {
+                const asset = await fetchSushiPhotoAsset(item);
+                item.imageUrl = asset.imageUrl;
+                item.imageSvg = asset.imageSvg;
+                syncImageToSavedMenu(item);
+                if (isManual && asset.usedFallback) {
+                    showToast('Restaurantfoto gekoppeld aan dit gerecht.', 'info');
+                }
+            } finally {
+                item.imageLoading = false;
+                renderResults();
+            }
+        }
+
+        function buildFallbackSushiSvg(item) {
+            const typeLower = (item.type || '').toLowerCase();
+            const isBowl = item.mode === 'pokebowl' || typeLower.includes('bowl') || typeLower.includes('fresh');
+            const isNigiri = typeLower.includes('nigiri');
+            const joined = (item.ingredients || []).join(' ').toLowerCase();
+            let accent = '#f07b6b';
+            if (joined.includes('tonijn')) accent = '#c9414a';
+            else if (joined.includes('avocado') && !joined.includes('zalm')) accent = '#76b35c';
+            else if (joined.includes('mango')) accent = '#f5b841';
+            else if (joined.includes('paling') || joined.includes('unagi') || joined.includes('teriyaki')) accent = '#8b4a2b';
+
+            if (isBowl) {
+                return `
+                    <svg viewBox="0 0 400 225" xmlns="http://www.w3.org/2000/svg" class="w-full h-full object-cover">
+                        <rect width="400" height="225" fill="#141416"/>
+                        <circle cx="200" cy="112" r="88" fill="#232227" stroke="#c78a6f" stroke-width="3"/>
+                        <circle cx="200" cy="112" r="76" fill="#f5f1e8"/>
+                        <path d="M200 112 L200 42 A70 70 0 0 1 264 86 Z" fill="${accent}"/>
+                        <path d="M200 112 L264 86 A70 70 0 0 1 244 168 Z" fill="#76b35c"/>
+                        <path d="M200 112 L244 168 A70 70 0 0 1 156 168 Z" fill="#f5b841"/>
+                        <path d="M200 112 L156 168 A70 70 0 0 1 136 86 Z" fill="#9bc269"/>
+                        <path d="M200 112 L136 86 A70 70 0 0 1 200 42 Z" fill="#e29d7a"/>
+                        <circle cx="200" cy="112" r="18" fill="#1a191d" opacity="0.2"/>
+                        <circle cx="200" cy="112" r="12" fill="#f3d4c3"/>
+                    </svg>
+                `;
+            }
+
+            if (isNigiri) {
+                return `
+                    <svg viewBox="0 0 400 225" xmlns="http://www.w3.org/2000/svg" class="w-full h-full object-cover">
+                        <rect width="400" height="225" fill="#14161b"/>
+                        <rect x="40" y="34" width="320" height="157" rx="14" fill="#1d2028" stroke="#2c313d" stroke-width="2"/>
+                        <g transform="translate(88, 86)">
+                            <rect x="0" y="24" width="96" height="34" rx="16" fill="#f6f3ec"/>
+                            <path d="M-4 28 Q48 2 100 28 L92 42 Q48 26 4 42 Z" fill="${accent}"/>
+                            <rect x="40" y="13" width="16" height="45" rx="3" fill="#14161b"/>
+                        </g>
+                        <g transform="translate(216, 86)">
+                            <rect x="0" y="24" width="96" height="34" rx="16" fill="#f6f3ec"/>
+                            <path d="M-4 28 Q48 2 100 28 L92 42 Q48 26 4 42 Z" fill="${accent}"/>
+                            <rect x="40" y="13" width="16" height="45" rx="3" fill="#14161b"/>
+                        </g>
+                        <circle cx="328" cy="64" r="10" fill="#7aa95c" opacity="0.85"/>
+                    </svg>
+                `;
+            }
+
+            return `
+                <svg viewBox="0 0 400 225" xmlns="http://www.w3.org/2000/svg" class="w-full h-full object-cover">
+                    <rect width="400" height="225" fill="#14161b"/>
+                    <rect x="36" y="34" width="328" height="157" rx="14" fill="#1d2028" stroke="#2c313d" stroke-width="2"/>
+                    ${[110, 200, 290].map(cx => `
+                        <g transform="translate(${cx}, 112)">
+                            <circle r="34" fill="#f6f3ec"/>
+                            <circle r="26" fill="#17191f"/>
+                            <circle r="19" fill="${accent}"/>
+                            <circle cx="-6" cy="-5" r="7" fill="#82b862"/>
+                            <circle cx="7" cy="6" r="6" fill="#f5d487"/>
+                        </g>
+                    `).join('')}
+                    <circle cx="332" cy="62" r="9" fill="#7aa95c" opacity="0.85"/>
+                </svg>
+            `;
+        }
+
+        function syncImageToSavedMenu(item) {
+            const saved = savedMenu.find(m => m.name === item.name);
+            if (saved) {
+                saved.imageUrl = item.imageUrl;
+                saved.imageSvg = item.imageSvg;
+                saved.imageLoading = false;
+                saveMenuToStorage();
+                renderSavedMenu();
+            }
+        }
+
+        // ==========================================
+        // 7. MIJN SUSHI MENU & INGREDIËNTEN LIJSTJE
+        // ==========================================
+        function loadMenuFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function saveMenuToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(savedMenu));
+            } catch (_) {
+                // Negeer opslagfouten (bijv. bij grote base64 foto's)
+            }
+        }
+
+        function toggleSaveToMenu(id) {
+            const item = currentCreations.find(c => c.id === id);
+            if (!item) return;
+
+            const existingIndex = savedMenu.findIndex(m => m.name === item.name);
+            if (existingIndex !== -1) {
+                savedMenu.splice(existingIndex, 1);
+                showToast(`"${item.name}" verwijderd van Mijn Menu.`, 'info');
+            } else {
+                const menuEntry = {
+                    id: item.id,
+                    mode: item.mode || creationMode,
+                    name: item.name,
+                    type: item.type,
+                    description: item.description,
+                    ingredients: item.ingredients || [],
+                    flavor_profile: item.flavor_profile,
+                    chef_tip: item.chef_tip,
+                    image_prompt: item.image_prompt || '',
+                    imageUrl: item.imageUrl || null,
+                    imageSvg: item.imageSvg || null,
+                    imageLoading: false
+                };
+                savedMenu.push(menuEntry);
+                showToast(`"${item.name}" toegevoegd aan Martine's Sushi Menu!`, 'success');
+                if (!menuEntry.imageUrl && !menuEntry.imageSvg) {
+                    enqueueMenuPhoto(menuEntry.name);
+                }
+            }
+
+            saveMenuToStorage();
+            updateCounts();
+            renderResults();
+            renderSavedMenu();
+        }
+
+        function enqueueMenuPhoto(dishName) {
+            if (!menuPhotoQueue.includes(dishName)) {
+                menuPhotoQueue.push(dishName);
+            }
+            processMenuPhotoQueue();
+        }
+
+        function processMenuPhotoQueue() {
+            while (activeMenuPhotoWorkers < MAX_CONCURRENT_PHOTOS && menuPhotoQueue.length > 0) {
+                const nextName = menuPhotoQueue.shift();
+                const entry = savedMenu.find(m => m.name === nextName);
+                if (!entry || entry.imageUrl || entry.imageSvg || entry.imageLoading) {
+                    continue;
+                }
+                activeMenuPhotoWorkers++;
+                generateMenuEntryPhoto(nextName).finally(() => {
+                    activeMenuPhotoWorkers--;
+                    processMenuPhotoQueue();
+                });
+            }
+        }
+
+        async function generateMenuEntryPhoto(dishName) {
+            const entry = savedMenu.find(m => m.name === dishName);
+            if (!entry || entry.imageUrl || entry.imageSvg || entry.imageLoading) return;
+
+            entry.imageLoading = true;
+            renderSavedMenu();
+
+            try {
+                const asset = await fetchSushiPhotoAsset(entry);
+                entry.imageUrl = asset.imageUrl;
+                entry.imageSvg = asset.imageSvg;
+
+                const creationMatch = currentCreations.find(c => c.name === entry.name);
+                if (creationMatch && !creationMatch.imageUrl && !creationMatch.imageSvg) {
+                    creationMatch.imageUrl = asset.imageUrl;
+                    creationMatch.imageSvg = asset.imageSvg;
+                    renderResults();
+                }
+
+                saveMenuToStorage();
+            } finally {
+                entry.imageLoading = false;
+                renderSavedMenu();
+            }
+        }
+
+        function ensureMenuPhotos() {
+            let queuedAny = false;
+            savedMenu.forEach(entry => {
+                if (!entry.imageUrl && !entry.imageSvg && !entry.imageLoading) {
+                    enqueueMenuPhoto(entry.name);
+                    queuedAny = true;
+                }
+            });
+            if (queuedAny) {
+                renderSavedMenu();
+            }
+        }
+
+        function removeFromMenu(name) {
+            savedMenu = savedMenu.filter(m => m.name !== name);
+            saveMenuToStorage();
+            updateCounts();
+            renderResults();
+            renderSavedMenu();
+            showToast(`"${name}" verwijderd van het menu.`, 'info');
+        }
+
+        function clearMenu() {
+            if (savedMenu.length === 0) return;
+            savedMenu = [];
+            saveMenuToStorage();
+            updateCounts();
+            renderResults();
+            renderSavedMenu();
+            showToast('Menukaart geleegd.', 'info');
+        }
+
+        function renderSavedMenu() {
+            const listEl = document.getElementById('menu-list');
+            const emptyEl = document.getElementById('menu-empty');
+            const actionsEl = document.getElementById('menu-actions');
+            const shoppingSection = document.getElementById('shopping-list-section');
+            if (!listEl || !emptyEl) return;
+
+            if (savedMenu.length === 0) {
+                emptyEl.classList.remove('hidden');
+                listEl.classList.add('hidden');
+                listEl.innerHTML = '';
+                if (actionsEl) actionsEl.classList.add('hidden');
+                if (shoppingSection) shoppingSection.classList.add('hidden');
+                return;
+            }
+
+            emptyEl.classList.add('hidden');
+            listEl.classList.remove('hidden');
+            if (actionsEl) actionsEl.classList.remove('hidden');
+            if (shoppingSection) shoppingSection.classList.remove('hidden');
+
+            listEl.innerHTML = savedMenu.map(item => {
+                const safeName = item.name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                const displaySvg = item.imageSvg || buildFallbackSushiSvg(item);
+                const mediaHtml = item.imageUrl
+                    ? `<img src="${item.imageUrl}" alt="${escapeHtml(item.name)}" class="w-full h-40 object-cover">`
+                    : `<div class="w-full h-40 bg-ink-950 flex items-center justify-center overflow-hidden">${displaySvg}</div>`;
+
+                return `
+                    <div class="bg-ink-900/95 border rosegold-border rounded-xl overflow-hidden flex flex-col justify-between shadow-lg">
+                        <div>
+                            <div class="relative overflow-hidden border-b border-white/10">
+                                ${mediaHtml}
+                                <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[10px] uppercase tracking-wider font-bold bg-ink-950/85 text-gold-400 border border-gold-500/30 backdrop-blur-md">
+                                    ${escapeHtml(item.type)}
+                                </span>
+                                <button type="button" onclick="removeFromMenu('${safeName}')"
+                                    class="absolute top-2.5 right-2.5 p-1.5 rounded-lg bg-ink-950/85 hover:bg-red-950/80 text-stone-300 hover:text-red-300 border border-white/15 backdrop-blur-md transition-colors"
+                                    title="Verwijder van menu">
+                                    <i data-lucide="x" class="w-4 h-4"></i>
+                                </button>
+                                ${item.imageLoading ? `
+                                    <span class="absolute bottom-2 right-2 px-2.5 py-1 rounded-full text-[10px] font-medium bg-ink-950/85 text-salmon-300 border rosegold-border flex items-center gap-1.5 backdrop-blur-md">
+                                        <i data-lucide="loader-2" class="w-3 h-3 animate-spin"></i>
+                                        <span>Foto maken...</span>
+                                    </span>
+                                ` : ''}
+                            </div>
+
+                            <div class="p-4">
+                                <h4 class="font-serif text-lg font-bold text-washi leading-snug">${escapeHtml(item.name)}</h4>
+                                <p class="text-xs text-salmon-300/80 mt-0.5">${escapeHtml(item.flavor_profile || '')}</p>
+                                <p class="text-xs text-stone-300 mt-2 leading-relaxed">${escapeHtml(item.description || '')}</p>
+                                <div class="flex flex-wrap gap-1.5 mt-3">
+                                    ${(item.ingredients || []).map(ing => `
+                                        <span class="px-2 py-0.5 rounded text-[11px] bg-ink-950 text-stone-300 border border-white/10">
+                                            ${escapeHtml(ing)}
+                                        </span>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            renderShoppingList();
+            lucide.createIcons();
+        }
+
+        function getShoppingListData() {
+            const countsMap = new Map();
+            let hasSushi = false;
+            let hasBowl = false;
+
+            savedMenu.forEach(dish => {
+                const isBowlDish = dish.mode === 'pokebowl' || /bowl/i.test(dish.type || '');
+                if (isBowlDish) hasBowl = true;
+                else hasSushi = true;
+
+                (dish.ingredients || []).forEach(rawIng => {
+                    const clean = String(rawIng || '').trim();
+                    if (!clean) return;
+                    const key = clean.toLowerCase();
+                    const existing = countsMap.get(key);
+                    if (existing) {
+                        existing.count += 1;
+                    } else {
+                        countsMap.set(key, { name: clean, count: 1 });
+                    }
+                });
+            });
+
+            const getCategoryRank = (name) => {
+                const lower = name.toLowerCase();
+                for (let i = 0; i < INGREDIENT_CATEGORIES.length; i++) {
+                    if (INGREDIENT_CATEGORIES[i].items.some(item => item.toLowerCase() === lower)) {
+                        return i;
+                    }
+                }
+                return INGREDIENT_CATEGORIES.length;
+            };
+
+            const basisItems = [];
+            if (hasSushi || hasBowl) {
+                basisItems.push({ name: 'Sushirijst', count: 1, isBasis: true });
+            }
+            if (hasSushi) {
+                basisItems.push(
+                    { name: 'Norivellen (Zeewier)', count: 1, isBasis: true },
+                    { name: 'Sojasaus', count: 1, isBasis: true },
+                    { name: 'Wasabi & Gember', count: 1, isBasis: true }
+                );
+            } else if (hasBowl) {
+                basisItems.push({ name: 'Sojasaus', count: 1, isBasis: true });
+            }
+
+            const sortedIngredients = Array.from(countsMap.values()).sort((a, b) => {
+                const rankDiff = getCategoryRank(a.name) - getCategoryRank(b.name);
+                if (rankDiff !== 0) return rankDiff;
+                return a.name.localeCompare(b.name, 'nl');
+            });
+
+            return [...basisItems, ...sortedIngredients];
+        }
+
+        function renderShoppingList() {
+            const container = document.getElementById('shopping-list-container');
+            const badge = document.getElementById('shopping-count-badge');
+            if (!container) return;
+
+            const items = getShoppingListData();
+            if (badge) {
+                badge.textContent = `${items.length} ${items.length === 1 ? 'ingrediënt' : 'ingrediënten'}`;
+            }
+
+            if (items.length === 0) {
+                container.innerHTML = `<p class="py-3 text-xs text-stone-400">Geen ingrediënten gevonden voor dit menu.</p>`;
+                return;
+            }
+
+            container.innerHTML = `<ul class="divide-y divide-white/10">` + items.map(item => `
+                <li class="py-2.5 flex items-center justify-between gap-3 text-sm text-washi">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-1.5 h-1.5 rounded-full bg-salmon-400 shrink-0"></span>
+                        <span class="truncate">${escapeHtml(item.name)}</span>
+                        ${item.isBasis ? `<span class="text-[10px] uppercase tracking-wider text-stone-400 shrink-0">(basis)</span>` : ''}
+                    </div>
+                    ${item.count > 1 ? `
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-salmon-500/20 text-salmon-300 border border-salmon-500/30 shrink-0">
+                            ×${item.count}
+                        </span>
+                    ` : ''}
+                </li>
+            `).join('') + `</ul>`;
+        }
+
+        function copyShoppingListToClipboard() {
+            const items = getShoppingListData();
+            if (items.length === 0) return;
+
+            const lines = [
+                `INGREDIËNTEN LIJSTJE — MARTINE'S SUSHI`,
+                '----------------------------------------',
+                ...items.map(item => {
+                    const extra = item.count > 1 ? ` (×${item.count})` : (item.isBasis ? ' (basis)' : '');
+                    return `- ${item.name}${extra}`;
+                })
+            ];
+
+            navigator.clipboard?.writeText(lines.join('\n')).then(() => {
+                showToast('Ingrediënten lijstje gekopieerd!', 'success');
+            }).catch(() => {
+                showToast('Kopiëren mislukt in deze browser.', 'error');
+            });
+        }
+
+        function copyMenuToClipboard() {
+            if (savedMenu.length === 0) return;
+            const lines = [
+                `MARTINE'S SUSHI MENU`,
+                '====================',
+                ...savedMenu.map((d, idx) =>
+                    `${idx + 1}. ${d.name} [${d.type}]\n   ${d.description}\n   Ingrediënten: ${(d.ingredients || []).join(', ')}`
+                )
+            ];
+            navigator.clipboard?.writeText(lines.join('\n\n')).then(() => {
+                showToast("Martine's Sushi Menu gekopieerd naar klembord!", 'success');
+            }).catch(() => {
+                showToast('Kopiëren mislukt in deze browser.', 'error');
+            });
+        }
+
+        // ==========================================
+        // 8. TO GO CHECKLIST (SPULLEN & INGREDIËNTEN)
+        // ==========================================
+        function loadToGoFromStorage() {
+            try {
+                const raw = localStorage.getItem(TOGO_STORAGE_KEY);
+                if (!raw) return DEFAULT_TOGO_ITEMS.map(item => ({ ...item }));
+                const parsed = JSON.parse(raw);
+                if (!Array.isArray(parsed) || parsed.length === 0) {
+                    return DEFAULT_TOGO_ITEMS.map(item => ({ ...item }));
+                }
+                return parsed.map(item => ({
+                    label: String(item.label || '').trim(),
+                    checked: Boolean(item.checked),
+                    isDefault: Boolean(item.isDefault)
+                })).filter(item => item.label);
+            } catch (_) {
+                return DEFAULT_TOGO_ITEMS.map(item => ({ ...item }));
+            }
+        }
+
+        function saveToGoToStorage() {
+            try {
+                localStorage.setItem(TOGO_STORAGE_KEY, JSON.stringify(toGoItems));
+            } catch (_) {
+                // Negeer opslagfouten
+            }
+        }
+
+        function loadToGoIngredientsFromStorage() {
+            try {
+                const raw = localStorage.getItem(TOGO_INGREDIENTS_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return new Set(Array.isArray(parsed) ? parsed.map(s => String(s).toLowerCase()) : []);
+            } catch (_) {
+                return new Set();
+            }
+        }
+
+        function saveToGoIngredientsToStorage() {
+            try {
+                localStorage.setItem(TOGO_INGREDIENTS_STORAGE_KEY, JSON.stringify(Array.from(checkedToGoIngredients)));
+            } catch (_) {
+                // Negeer opslagfouten
+            }
+        }
+
+        function getAllToGoIngredientCategories() {
+            const categories = [TOGO_BASIS_CATEGORY, ...INGREDIENT_CATEGORIES];
+            if (customIngredients.length > 0) {
+                categories.push({
+                    id: 'eigen',
+                    title: 'Eigen Ingrediënten',
+                    icon: '⭐',
+                    items: customIngredients
+                });
+            }
+            return categories;
+        }
+
+        function updateToGoProgress() {
+            const total = toGoItems.length;
+            const checkedCount = toGoItems.filter(i => i.checked).length;
+
+            const badge = document.getElementById('togo-badge');
+            if (badge) {
+                badge.textContent = `${checkedCount}/${total}`;
+            }
+
+            const pill = document.getElementById('togo-progress-pill');
+            if (pill) {
+                pill.textContent = `${checkedCount} / ${total} spullen afgevinkt`;
+            }
+
+            const allCategories = getAllToGoIngredientCategories();
+            const allIngNames = new Set(
+                allCategories.flatMap(c => c.items.map(item => item.toLowerCase()))
+            );
+            let checkedIngCount = 0;
+            allIngNames.forEach(nameLower => {
+                if (checkedToGoIngredients.has(nameLower)) checkedIngCount++;
+            });
+
+            const ingProgressEl = document.getElementById('togo-ingredients-progress');
+            if (ingProgressEl) {
+                ingProgressEl.textContent = `${checkedIngCount} / ${allIngNames.size} ingrediënten afgevinkt`;
+            }
+        }
+
+        function renderToGoList() {
+            const listEl = document.getElementById('togo-list');
+            if (!listEl) return;
+
+            listEl.innerHTML = toGoItems.map((item, idx) => {
+                const isChecked = Boolean(item.checked);
+                return `
+                    <li>
+                        <button type="button" onclick="toggleToGoItem(${idx})"
+                            class="w-full p-3.5 rounded-xl border text-left transition-all flex items-center justify-between gap-3 ${
+                                isChecked
+                                    ? 'bg-emerald-950/25 border-emerald-500/40 text-stone-300'
+                                    : 'bg-ink-950/75 hover:bg-ink-900 border-white/10 hover:border-salmon-400/40 text-washi'
+                            }">
+                            <span class="flex items-center gap-3 min-w-0">
+                                <span class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-colors ${
+                                    isChecked
+                                        ? 'bg-emerald-500/25 border-emerald-400 text-emerald-300'
+                                        : 'bg-ink-900 border-white/25 text-transparent'
+                                }">
+                                    <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                                </span>
+                                <span class="text-sm sm:text-base font-medium truncate ${isChecked ? 'line-through text-stone-400' : ''}">
+                                    ${escapeHtml(item.label)}
+                                </span>
+                            </span>
+                            ${!item.isDefault ? `
+                                <span role="button" tabindex="0" onclick="event.stopPropagation(); removeToGoItem(${idx})"
+                                    onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.stopPropagation(); removeToGoItem(${idx}); }"
+                                    class="p-1.5 rounded-lg text-stone-500 hover:text-red-300 hover:bg-red-950/40 transition-colors shrink-0"
+                                    title="Verwijder item">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </span>
+                            ` : ''}
+                        </button>
+                    </li>
+                `;
+            }).join('');
+
+            renderToGoIngredientsList();
+            updateToGoProgress();
+            lucide.createIcons();
+        }
+
+        function renderToGoIngredientsList() {
+            const container = document.getElementById('togo-ingredients-list');
+            if (!container) return;
+
+            const categories = getAllToGoIngredientCategories();
+
+            container.innerHTML = categories.map(cat => {
+                const catCheckedCount = cat.items.filter(item => checkedToGoIngredients.has(item.toLowerCase())).length;
+                return `
+                    <div>
+                        <div class="flex items-center justify-between mb-2.5">
+                            <h4 class="text-xs font-semibold uppercase tracking-wider text-stone-300 flex items-center gap-1.5">
+                                <span>${cat.icon}</span>
+                                <span>${escapeHtml(cat.title)}</span>
+                            </h4>
+                            <span class="text-[11px] font-medium text-stone-400">
+                                ${catCheckedCount}/${cat.items.length}
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            ${cat.items.map(item => {
+                                const key = item.toLowerCase();
+                                const isChecked = checkedToGoIngredients.has(key);
+                                const safeItem = item.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                                return `
+                                    <button type="button" onclick="toggleToGoIngredient('${safeItem}')"
+                                        class="w-full px-3.5 py-2.5 rounded-xl border text-left transition-all flex items-center gap-3 ${
+                                            isChecked
+                                                ? 'bg-emerald-950/25 border-emerald-500/40 text-stone-400'
+                                                : 'bg-ink-950/75 hover:bg-ink-900 border-white/10 hover:border-salmon-400/40 text-washi'
+                                        }">
+                                        <span class="w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors ${
+                                            isChecked
+                                                ? 'bg-emerald-500/25 border-emerald-400 text-emerald-300'
+                                                : 'bg-ink-900 border-white/25 text-transparent'
+                                        }">
+                                            <i data-lucide="check" class="w-3 h-3"></i>
+                                        </span>
+                                        <span class="text-xs sm:text-sm font-medium truncate ${isChecked ? 'line-through' : ''}">
+                                            ${escapeHtml(item)}
+                                        </span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleToGoIngredient(itemName) {
+            const key = String(itemName || '').toLowerCase();
+            if (!key) return;
+            if (checkedToGoIngredients.has(key)) {
+                checkedToGoIngredients.delete(key);
+            } else {
+                checkedToGoIngredients.add(key);
+            }
+            saveToGoIngredientsToStorage();
+            renderToGoIngredientsList();
+            updateToGoProgress();
+            lucide.createIcons();
+        }
+
+        function resetToGoIngredientChecks() {
+            if (checkedToGoIngredients.size === 0) return;
+            checkedToGoIngredients.clear();
+            saveToGoIngredientsToStorage();
+            renderToGoIngredientsList();
+            updateToGoProgress();
+            lucide.createIcons();
+            showToast('Alle ingrediënten weer uitgevinkt.', 'info');
+        }
+
+        function toggleToGoItem(idx) {
+            if (!toGoItems[idx]) return;
+            toGoItems[idx].checked = !toGoItems[idx].checked;
+            saveToGoToStorage();
+            renderToGoList();
+        }
+
+        function addCustomToGoItem() {
+            const input = document.getElementById('togo-custom-input');
+            if (!input) return;
+            const raw = input.value.trim();
+            if (!raw) return;
+
+            const exists = toGoItems.some(i => i.label.toLowerCase() === raw.toLowerCase());
+            if (exists) {
+                showToast(`"${raw}" staat al op je To Go-lijst.`, 'info');
+                input.value = '';
+                return;
+            }
+
+            toGoItems.push({ label: raw, checked: false, isDefault: false });
+            saveToGoToStorage();
+            input.value = '';
+            renderToGoList();
+            showToast(`"${raw}" toegevoegd aan To Go.`, 'success');
+        }
+
+        function removeToGoItem(idx) {
+            const item = toGoItems[idx];
+            if (!item || item.isDefault) return;
+            toGoItems.splice(idx, 1);
+            saveToGoToStorage();
+            renderToGoList();
+            showToast(`"${item.label}" verwijderd.`, 'info');
+        }
+
+        function resetToGoChecks() {
+            toGoItems.forEach(item => { item.checked = false; });
+            checkedToGoIngredients.clear();
+            saveToGoToStorage();
+            saveToGoIngredientsToStorage();
+            renderToGoList();
+            showToast('Alles weer uitgevinkt.', 'info');
+        }
+
+        // ==========================================
+        // 9. INSTELLINGEN & MOBIELE APP-ICOON (PWA)
+        // ==========================================
+        function openSettingsModal() {
+            const modal = document.getElementById('settings-modal');
+            const input = document.getElementById('api-key-input');
+            if (!modal) return;
+            if (input) {
+                try {
+                    input.value = localStorage.getItem(API_KEY_STORAGE_KEY) || '';
+                } catch (_) {
+                    input.value = '';
+                }
+                input.type = 'password';
+            }
+            updateApiKeyStatusBadge();
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeSettingsModal() {
+            const modal = document.getElementById('settings-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function toggleApiKeyVisibility() {
+            const input = document.getElementById('api-key-input');
+            const icon = document.getElementById('api-key-eye-icon');
+            if (!input) return;
+            const show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            if (icon) {
+                icon.setAttribute('data-lucide', show ? 'eye-off' : 'eye');
+                lucide.createIcons();
+            }
+        }
+
+        function saveApiKey() {
+            const input = document.getElementById('api-key-input');
+            if (!input) return;
+            const val = input.value.trim();
+            try {
+                if (val) {
+                    localStorage.setItem(API_KEY_STORAGE_KEY, val);
+                    showToast('API-sleutel veilig opgeslagen op dit apparaat!', 'success');
+                } else {
+                    localStorage.removeItem(API_KEY_STORAGE_KEY);
+                    showToast('API-sleutel gewist.', 'info');
+                }
+            } catch (_) {
+                showToast('Kon de sleutel niet opslaan in deze browser.', 'error');
+            }
+            updateApiKeyStatusBadge();
+            closeSettingsModal();
+        }
+
+        function clearApiKey() {
+            const input = document.getElementById('api-key-input');
+            if (input) input.value = '';
+            try {
+                localStorage.removeItem(API_KEY_STORAGE_KEY);
+            } catch (_) {
+                // Negeer
+            }
+            updateApiKeyStatusBadge();
+            showToast('Opgeslagen API-sleutel gewist.', 'info');
+        }
+
+        function updateApiKeyStatusBadge() {
+            const badge = document.getElementById('api-key-status-badge');
+            const dot = document.getElementById('settings-key-dot');
+            let hasSaved = false;
+            try {
+                hasSaved = Boolean((localStorage.getItem(API_KEY_STORAGE_KEY) || '').trim());
+            } catch (_) {
+                hasSaved = false;
+            }
+
+            if (dot) dot.classList.toggle('hidden', !hasSaved);
+            if (badge) {
+                if (hasSaved) {
+                    badge.textContent = 'Eigen sleutel actief';
+                    badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35';
+                } else {
+                    badge.textContent = 'Standaard modus';
+                    badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-ink-800 text-stone-400 border border-white/10';
+                }
+            }
+        }
+
+        function initMobileAppIconAndManifest() {
+            const logoSvg = document.getElementById('brand-logo-svg');
+            if (!logoSvg) return;
+
+            try {
+                const svgClone = logoSvg.cloneNode(true);
+                svgClone.setAttribute('width', '512');
+                svgClone.setAttribute('height', '512');
+                const serialized = new XMLSerializer().serializeToString(svgClone);
+                const svgDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(serialized);
+
+                const faviconLink = document.getElementById('app-favicon');
+                if (faviconLink) faviconLink.href = svgDataUrl;
+
+                const img = new Image();
+                img.onload = () => {
+                    try {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = 512;
+                        canvas.height = 512;
+                        const ctx = canvas.getContext('2d');
+                        ctx.fillStyle = '#121214';
+                        ctx.fillRect(0, 0, 512, 512);
+                        ctx.drawImage(img, 24, 24, 464, 464);
+
+                        const pngUrl = canvas.toDataURL('image/png');
+                        const touchLink = document.getElementById('apple-touch-icon');
+                        if (touchLink) touchLink.href = pngUrl;
+
+                        const manifestData = {
+                            name: "Martine's Sushi",
+                            short_name: "Martine's Sushi",
+                            description: 'Luxe huisgemaakte sushi & pokébowl creator',
+                            start_url: '.',
+                            display: 'standalone',
+                            background_color: '#121214',
+                            theme_color: '#121214',
+                            icons: [
+                                { src: pngUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+                            ]
+                        };
+                        const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/manifest+json' });
+                        const manifestLink = document.getElementById('app-manifest');
+                        if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
+                    } catch (_) {
+                        // Negeer als canvas export niet lukt
+                    }
+                };
+                img.src = svgDataUrl;
+            } catch (_) {
+                // Negeer eventuele fouten
+            }
+        }
+
+        // ==========================================
+        // 10. TOAST NOTIFICATIES
+        // ==========================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const styles = {
+                success: 'bg-ink-900/95 border-emerald-500/40 text-emerald-300',
+                error: 'bg-ink-900/95 border-red-500/40 text-red-300',
+                info: 'bg-ink-900/95 border-salmon-400/40 text-salmon-300'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-xl backdrop-blur-md text-xs sm:text-sm font-medium animate-fade-in transition-opacity duration-300 ${styles[type] || styles.info}`;
+            toast.textContent = message;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
