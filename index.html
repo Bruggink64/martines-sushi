@@ -138,6 +138,8 @@
 
         /* ===== Telefoon-optimalisatie ===== */
         @media (max-width: 639px) {
+            /* Header zonder blur, anders zit de vaste tabbalk vast in de header */
+            header { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: rgba(10, 9, 10, 0.97) !important; }
             /* Navigatie als vaste tabbalk onderaan, zoals een app */
             #main-nav {
                 position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
