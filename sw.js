@@ -1,6 +1,6 @@
 // Service worker voor Martine's Sushi: maakt de site installeerbaar en laat hem ook offline openen.
 // Verhoog CACHE bij grote wijzigingen zodat oude bestanden worden opgeruimd.
-const CACHE = 'martines-sushi-v1';
+const CACHE = 'martines-sushi-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (event) => {

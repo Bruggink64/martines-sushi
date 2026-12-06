@@ -1855,6 +1855,9 @@ Geef uitsluitend geldig JSON terug.`;
                 selectedIngredients.has('Japanse mayo')
             );
             const comboHints = [];
+            if (!isPoke) {
+                comboHints.push(`ELKE sushinaam MOET minstens één van deze namen bevatten: ${FAMILY_NAMES.join(', ')} (bijv. Martine's Golden Dragon, Yannick's Fire Roll, Lynn's Crispy Roll, Mila's Velvet Roll). Verdeel de namen zo gelijk mogelijk over de sushi's, zodat niet steeds dezelfde naam terugkomt.`);
+            }
             if (hasLynnChoice) {
                 comboHints.push(`ELKE sushi waarin Tempura Garnaal OF Orange Masago Eitjes (Visseneitjes) zit, MOET altijd een creatieve naam met "Lynn" erin krijgen (bijv. Lynn's Crispy Roll, Lynn's Special, Lynn's Golden Crunch).`);
             }
@@ -2002,6 +2005,9 @@ Elke item heeft exact deze velden:
             throw lastError || new Error('Kon het AI-antwoord niet verwerken.');
         }
 
+        // Namen die in elke sushinaam terug moeten komen
+        const FAMILY_NAMES = ['Lynn', 'Mila', 'Martine', 'Yannick'];
+
         function applySignatureSpecialNames(newItems, existingNames = []) {
             if (!Array.isArray(newItems) || newItems.length === 0) return;
 
@@ -2017,7 +2023,7 @@ Elke item heeft exact deze velden:
 
             const stripOwnerPrefix = (name) => {
                 return String(name || '')
-                    .replace(/^(?:lynn\s*&\s*mila|mila\s*&\s*lynn|lynn|mila|chef)'?s?\s+/i, '')
+                    .replace(/^(?:lynn\s*&\s*mila|mila\s*&\s*lynn|lynn|mila|martine|yannick|chef)'?s?\s+/i, '')
                     .trim();
             };
 
@@ -2109,6 +2115,22 @@ Elke item heeft exact deze velden:
                 } else if (currentName) {
                     usedNames.add(nameLower);
                 }
+            });
+
+            // Elke sushi krijgt minstens één familienaam; kies de naam die in deze ronde het minst is gebruikt
+            const nameCount = Object.fromEntries(FAMILY_NAMES.map(n => [n, 0]));
+            const familyIn = (name) => FAMILY_NAMES.filter(n => new RegExp(`\\b${n}\\b`, 'i').test(name));
+            sushiItems.forEach(item => familyIn(item.name || '').forEach(n => nameCount[n]++));
+            sushiItems.forEach(item => {
+                const currentName = String(item.name || '').trim();
+                if (familyIn(currentName).length > 0) return;
+                const least = Math.min(...FAMILY_NAMES.map(n => nameCount[n]));
+                const options = FAMILY_NAMES.filter(n => nameCount[n] === least);
+                const pick = options[Math.floor(Math.random() * options.length)];
+                nameCount[pick]++;
+                usedNames.delete(currentName.toLowerCase());
+                const base = stripOwnerPrefix(currentName) || 'Signature Roll';
+                item.name = makeUniqueName(`${pick}'s ${base}`, [`${pick}'s Signature Roll`, `${pick}'s Special`, `${pick}'s Dream Roll`]);
             });
         }
 
