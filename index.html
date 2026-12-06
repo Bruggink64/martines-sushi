@@ -136,6 +136,46 @@
             background: #8c5f4c;
         }
 
+        /* 1-seconde bruine glans intro bij het openen van de app */
+        #app-intro-splash {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background:
+                radial-gradient(circle at 28% 24%, rgba(166, 108, 72, 0.55) 0%, transparent 55%),
+                radial-gradient(circle at 76% 80%, rgba(122, 74, 46, 0.5) 0%, transparent 55%),
+                linear-gradient(135deg, #2b180e 0%, #5a3420 35%, #8a5538 52%, #4a2a19 72%, #1d100a 100%);
+            transition: opacity 0.35s ease, visibility 0.35s ease;
+        }
+        #app-intro-splash::before {
+            content: '';
+            position: absolute;
+            inset: -40%;
+            background: linear-gradient(
+                115deg,
+                transparent 25%,
+                rgba(214, 154, 112, 0.2) 40%,
+                rgba(245, 206, 174, 0.58) 50%,
+                rgba(194, 129, 86, 0.22) 60%,
+                transparent 75%
+            );
+            transform: translateX(-75%) rotate(8deg);
+            animation: brownSheenSweep 1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        @keyframes brownSheenSweep {
+            0% { transform: translateX(-75%) rotate(8deg); opacity: 0.7; }
+            50% { opacity: 1; }
+            100% { transform: translateX(75%) rotate(8deg); opacity: 0.85; }
+        }
+        #app-intro-splash.splash-hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
         /* ===== Telefoon-optimalisatie ===== */
         @media (max-width: 639px) {
             /* Header zonder blur, anders zit de vaste tabbalk vast in de header */
@@ -176,6 +216,15 @@
     </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-salmon-500/30 selection:text-washi">
+
+    <!-- 1-Seconde Bruine Glans Intro bij het openen -->
+    <div id="app-intro-splash" aria-hidden="true">
+        <div class="relative z-10 text-center px-6 animate-fade-in">
+            <p class="font-display text-2xl sm:text-4xl font-semibold tracking-[0.22em] uppercase rosegold-text drop-shadow-[0_4px_16px_rgba(0,0,0,0.65)]">
+                Martine's Sushi
+            </p>
+        </div>
+    </div>
 
     <!-- Toast Notificatie Container -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
@@ -250,13 +299,12 @@
                     <h1 class="font-display text-lg sm:text-2xl font-semibold tracking-[0.14em] uppercase leading-none rosegold-text drop-shadow-[0_2px_6px_rgba(0,0,0,0.8)]">
                         Martine's Sushi
                     </h1>
-                    <p class="text-[11px] sm:text-xs text-salmon-300/65 tracking-wider hidden sm:block mt-1">Luxe huisgemaakte sushi • Omakase Studio</p>
                 </div>
             </div>
 
             <!-- Tab Navigatie & Instellingen -->
             <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <nav id="main-nav" class="flex items-center bg-ink-900/90 p-1 rounded-xl border rosegold-border shadow-inner">
+                <nav id="main-nav" aria-label="Hoofdnavigatie" class="flex items-center bg-ink-900/90 p-1 rounded-xl border rosegold-border shadow-inner">
                     <button id="tab-studio" onclick="switchTab('studio')"
                         class="px-2 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 sm:gap-2 rosegold-btn">
                         <i data-lucide="chef-hat" class="w-4 h-4"></i>
@@ -264,18 +312,33 @@
                         <span class="sm:hidden">Studio</span>
                     </button>
                     <button id="tab-menu" onclick="switchTab('menu')"
-                        class="px-2 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1 sm:gap-2 text-stone-300 hover:text-salmon-300">
+                        class="px-2 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 sm:gap-2 text-stone-300 hover:text-salmon-300">
                         <i data-lucide="book-open" class="w-4 h-4"></i>
                         <span class="hidden sm:inline">Mijn Menu</span>
                         <span class="sm:hidden">Menu</span>
-                        <span id="menu-badge" class="ml-0.5 px-1.5 py-0.5 text-[11px] sm:text-xs font-bold rounded-full bg-gold-500/20 text-gold-300 border border-gold-400/35">0</span>
+                        <span id="menu-badge" class="px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-gold-500/20 text-gold-300 border border-gold-400/35">0</span>
                     </button>
                     <button id="tab-togo" onclick="switchTab('togo')"
-                        class="px-2 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1 sm:gap-2 text-stone-300 hover:text-salmon-300">
-                        <i data-lucide="package-check" class="w-4 h-4"></i>
+                        class="px-2 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 sm:gap-2 text-stone-300 hover:text-salmon-300">
+                        <i data-lucide="shopping-bag" class="w-4 h-4"></i>
                         <span>To Go</span>
                     </button>
                 </nav>
+
+                <button type="button" onclick="openAccountModal()" id="header-account-btn"
+                    class="hidden relative px-2.5 sm:px-3 py-2 rounded-xl bg-ink-900/90 hover:bg-ink-800 text-stone-200 hover:text-salmon-300 border rosegold-border transition-colors flex items-center gap-2"
+                    title="Inloggen met Google &amp; keuzes opslaan">
+                    <span id="header-account-avatar" class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 overflow-hidden">
+                        <svg viewBox="0 0 24 24" class="w-4 h-4" aria-hidden="true">
+                            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58l3.76 2.91c2.2-2.03 3.66-5.02 3.66-8.73z"/>
+                            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/>
+                            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.76-2.91c-.98.66-2.23 1.06-3.52 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                        </svg>
+                    </span>
+                    <span id="header-account-label" class="hidden md:inline text-xs font-semibold max-w-[110px] truncate">Inloggen</span>
+                    <span id="account-sync-dot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-ink-950"></span>
+                </button>
 
                 <button type="button" onclick="openSettingsModal()"
                     class="relative p-2.5 rounded-xl bg-ink-900/90 hover:bg-ink-800 text-stone-300 hover:text-salmon-300 border rosegold-border transition-colors"
@@ -301,12 +364,22 @@
                     <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-ink-950/90 border rosegold-border">
                         <button type="button" id="mode-btn-sushi" onclick="setCreationMode('sushi')"
                             class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 rosegold-btn">
-                            <span>🍣</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 shrink-0" aria-hidden="true">
+                                <ellipse cx="12" cy="8.5" rx="7" ry="3.5"/>
+                                <path d="M5 8.5v7c0 1.93 3.13 3.5 7 3.5s7-1.57 7-3.5v-7"/>
+                                <ellipse cx="12" cy="8.5" rx="2.75" ry="1.25"/>
+                            </svg>
                             <span>Sushi</span>
                         </button>
                         <button type="button" id="mode-btn-pokebowl" onclick="setCreationMode('pokebowl')"
                             class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center justify-center gap-2 text-stone-300 hover:text-salmon-300">
-                            <span>🥗</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 shrink-0" aria-hidden="true">
+                                <path d="M3.5 11.5h17a.5.5 0 0 1 .5.5c0 4.42-3.58 8-8 8h-2c-4.42 0-8-3.58-8-8a.5.5 0 0 1 .5-.5Z"/>
+                                <path d="M6.5 11.5c.4-2.2 2.3-3.5 4.5-3.5 1.7 0 3.2.8 4 2.1"/>
+                                <path d="M13 8.5c1.1-.8 2.8-.6 3.8.5.5.6.8 1.5.7 2.5"/>
+                                <path d="m14.5 11.5 5-7"/>
+                                <path d="M9 20h6"/>
+                            </svg>
                             <span>Pokébowl</span>
                         </button>
                     </div>
@@ -328,17 +401,32 @@
                 <div class="mb-5">
                     <p class="text-[11px] uppercase tracking-wider text-stone-400 font-semibold mb-2">Snelle voorselectie</p>
                     <div class="flex flex-wrap gap-1.5">
-                        <button onclick="applyPreset('klassiek')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-ink-800 hover:bg-ink-700 text-stone-200 border border-white/10 transition-colors">
-                            🥢 Klassieke Basis
+                        <button type="button" onclick="applyPreset('klassiek')"
+                            class="px-3 py-1.5 rounded-xl text-xs font-medium bg-ink-950/85 hover:bg-ink-800 text-washi hover:text-salmon-300 border rosegold-border hover:border-salmon-400/55 transition-all flex items-center gap-1.5 shadow-sm">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 text-salmon-300 shrink-0" aria-hidden="true">
+                                <path d="M4 20 19 4"/>
+                                <path d="M9 20 21 9"/>
+                            </svg>
+                            <span>Klassieke Basis</span>
                         </button>
-                        <button onclick="applyPreset('luxe')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-ink-800 hover:bg-ink-700 text-gold-400 border border-gold-500/20 transition-colors">
-                            ✨ Luxe Avond
+                        <button type="button" onclick="applyPreset('luxe')"
+                            class="px-3 py-1.5 rounded-xl text-xs font-medium bg-ink-950/85 hover:bg-ink-800 text-washi hover:text-salmon-300 border rosegold-border hover:border-salmon-400/55 transition-all flex items-center gap-1.5 shadow-sm">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 text-salmon-300 shrink-0" aria-hidden="true">
+                                <path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2L12 3z"/>
+                            </svg>
+                            <span>Luxe Avond</span>
                         </button>
-                        <button onclick="applyPreset('veggie')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-ink-800 hover:bg-ink-700 text-emerald-400 border border-emerald-500/20 transition-colors">
-                            🥑 Veggie
+                        <button type="button" onclick="applyPreset('veggie')"
+                            class="px-3 py-1.5 rounded-xl text-xs font-medium bg-ink-950/85 hover:bg-ink-800 text-washi hover:text-salmon-300 border rosegold-border hover:border-salmon-400/55 transition-all flex items-center gap-1.5 shadow-sm">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 text-salmon-300 shrink-0" aria-hidden="true">
+                                <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+                                <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+                            </svg>
+                            <span>Veggie</span>
                         </button>
-                        <button onclick="applyPreset('wis')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-ink-950 hover:bg-red-950/50 text-stone-400 hover:text-red-300 border border-white/5 transition-colors">
-                            Wis alles
+                        <button type="button" onclick="applyPreset('wis')"
+                            class="px-3 py-1.5 rounded-xl text-xs font-medium bg-ink-950/60 hover:bg-red-950/40 text-stone-400 hover:text-red-300 border border-white/10 hover:border-red-500/30 transition-all flex items-center gap-1.5">
+                            <span>Wis alles</span>
                         </button>
                     </div>
                 </div>
@@ -356,8 +444,8 @@
                     <div class="flex gap-2">
                         <input type="text" id="custom-ingredient-input" placeholder="Bijv. Truffelsalsa, Jalapeño, Eend..."
                             class="flex-1 bg-ink-950 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-washi placeholder-stone-500 focus:outline-none focus:border-salmon-500 focus:ring-1 focus:ring-salmon-500 transition-all">
-                        <button onclick="addCustomIngredient()"
-                            class="px-3.5 py-2.5 rounded-xl bg-ink-800 hover:bg-ink-700 text-washi border border-white/10 transition-colors flex items-center justify-center"
+                        <button id="custom-ingredient-btn" type="button" onclick="addCustomIngredient()"
+                            class="px-3.5 py-2.5 rounded-xl bg-ink-800 hover:bg-ink-700 text-washi border border-white/10 transition-colors flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
                             title="Toevoegen">
                             <i data-lucide="plus" class="w-4 h-4"></i>
                         </button>
@@ -366,7 +454,7 @@
 
                 <!-- Gewenste Types (Sushi of Pokébowl) -->
                 <div class="mb-5 pt-4 border-t border-white/10">
-                    <p id="types-section-label" class="text-xs font-semibold uppercase tracking-wider text-stone-400 mb-2.5">Gewenste sushi-types</p>
+                    <p id="types-section-label" class="text-xs font-semibold uppercase tracking-wider text-stone-400 mb-2.5">Sushi types</p>
                     <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3 gap-2" id="sushi-types-container">
                         <!-- Dynamisch gevuld -->
                     </div>
@@ -417,278 +505,473 @@
             <section class="lg:col-span-7 xl:col-span-8 space-y-6">
                 <!-- Welkomst / Lege Staat -->
                 <div id="empty-state" class="luxury-card border rosegold-border border-dashed rounded-2xl p-8 sm:p-12 text-center flex flex-col items-center justify-center min-h-[420px]">
-                    <div class="w-16 h-16 rounded-2xl bg-ink-950 border rosegold-border flex items-center justify-center mb-5 shadow-inner">
-                        <span id="empty-state-icon" class="text-3xl">🍱</span>
+                    <div class="w-16 h-16 rounded-2xl bg-ink-950 border rosegold-border flex items-center justify-center mb-5 shadow-inner text-salmon-300">
+                        <span id="empty-state-icon" class="flex items-center justify-center">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" class="w-8 h-8" aria-hidden="true">
+                                <ellipse cx="12" cy="8.5" rx="7" ry="3.5"/>
+                                <path d="M5 8.5v7c0 1.93 3.13 3.5 7 3.5s7-1.57 7-3.5v-7"/>
+                                <ellipse cx="12" cy="8.5" rx="2.75" ry="1.25"/>
+                            </svg>
+                        </span>
                     </div>
-                    <h3 id="empty-state-title" class="font-display text-2xl font-semibold tracking-wide rosegold-text mb-2">Klaar om te rollen?</h3>
-                    <p id="empty-state-desc" class="text-stone-400 max-w-md text-sm sm:text-base leading-relaxed mb-6">
-                        Vink links de ingrediënten aan die je in huis hebt (of kies een snelle voorselectie) en klik op <strong class="text-salmon-300">Bedenk Sushi Creaties</strong>. Onze AI-chef stelt direct verrassende, smaakvolle combinaties voor.
+                    <h2 id="empty-state-title" class="font-serif text-2xl sm:text-3xl font-bold text-washi mb-3">
+                        Klaar om te rollen?
+                    </h2>
+                    <p id="empty-state-desc" class="text-sm sm:text-base text-stone-400 max-w-md leading-relaxed">
+                        Vink links de ingrediënten aan die je in huis hebt (of kies een snelle voorselectie) en klik op
+                        <strong class="text-salmon-300">Bedenk Sushi Creaties</strong>. Onze AI-chef stelt direct verrassende, smaakvolle combinaties voor.
                     </p>
-                    <div class="flex flex-wrap justify-center gap-3 text-xs text-stone-300">
-                        <span class="px-3 py-1.5 rounded-full bg-ink-950/90 border rosegold-border">✨ Culinair kloppende smaken</span>
-                        <span class="px-3 py-1.5 rounded-full bg-ink-950/90 border rosegold-border">📸 AI Food-fotografie</span>
-                        <span class="px-3 py-1.5 rounded-full bg-ink-950/90 border rosegold-border">📖 Eigen menukaart</span>
-                    </div>
                 </div>
 
-                <!-- Laadstatus (Skeletons) -->
+                <!-- Laadstatus -->
                 <div id="loading-state" class="hidden space-y-5">
-                    <div class="flex items-center gap-3 text-salmon-400 bg-salmon-500/10 border border-salmon-500/20 rounded-xl px-4 py-3">
-                        <i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i>
-                        <span id="loading-status-text" class="text-sm font-medium">De chef slijpt de messen en bedenkt smaakvolle sushi-combinaties...</span>
+                    <div class="luxury-card border rosegold-border rounded-2xl p-5 flex items-center gap-4">
+                        <div class="w-10 h-10 rounded-xl bg-salmon-500/15 border border-salmon-400/30 flex items-center justify-center shrink-0">
+                            <i data-lucide="loader-2" class="w-5 h-5 text-salmon-300 animate-spin"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-serif text-lg font-bold text-washi">De Chef is aan het werk...</h3>
+                            <p id="loading-status-text" class="text-xs sm:text-sm text-stone-400 mt-0.5">
+                                De chef slijpt de messen en bedenkt smaakvolle combinaties...
+                            </p>
+                        </div>
                     </div>
-                    <div id="loading-skeletons" class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                        <!-- Dynamisch gevuld op basis van aantal -->
-                    </div>
+                    <div id="loading-skeletons" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
                 </div>
 
-                <!-- Resultaten Header & Grid -->
+                <!-- Resultaten -->
                 <div id="results-wrapper" class="hidden space-y-5">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 luxury-card border rosegold-border rounded-2xl p-4">
+                    <div class="luxury-card border rosegold-border rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div>
-                            <h2 class="font-display text-xl sm:text-2xl font-semibold tracking-wide rosegold-text">Voorstellen van de Chef</h2>
+                            <h2 class="font-serif text-xl sm:text-2xl font-bold rosegold-text tracking-wide">
+                                Voorstellen van de Chef
+                            </h2>
                             <p id="results-subtitle" class="text-xs sm:text-sm text-stone-400 mt-0.5">
                                 Zet je favorieten vast met de pin en rouleer de rest voor nieuwe ideeën.
                             </p>
                         </div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <button id="unlock-all-btn" onclick="unlockAllSushi()"
-                                class="hidden px-3 py-2 rounded-xl bg-ink-950 hover:bg-ink-800 text-xs font-medium text-stone-300 border rosegold-border flex items-center gap-1.5 transition-colors">
-                                <i data-lucide="unlock" class="w-3.5 h-3.5 text-salmon-300"></i>
-                                <span>Alles losmaken</span>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" id="unlock-all-btn" onclick="unlockAllSushi()"
+                                class="hidden px-3 py-2 rounded-xl bg-ink-950 hover:bg-ink-800 text-xs font-medium text-stone-300 hover:text-washi border border-white/10 transition-colors flex items-center gap-1.5">
+                                <i data-lucide="pin-off" class="w-3.5 h-3.5"></i>
+                                <span>Maak alles los</span>
                             </button>
-                            <button id="rotate-btn" onclick="generateSushiCreations()"
-                                class="px-4 py-2 rounded-xl rosegold-btn text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-all disabled:opacity-50 disabled:cursor-not-allowed">
-                                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-                                <span id="rotate-btn-label">Rouleer voorstellen</span>
+                            <button type="button" id="rotate-btn" onclick="generateSushiCreations()"
+                                class="px-4 py-2.5 rounded-xl rosegold-btn text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 disabled:opacity-50">
+                                <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                                <span id="rotate-btn-label">Rouleer alle 10</span>
                             </button>
                         </div>
                     </div>
 
-                    <div id="results-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                        <!-- Kaarten worden hier gerenderd -->
-                    </div>
+                    <div id="results-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
                 </div>
             </section>
         </div>
 
-        <!-- VIEW 2: MIJN SUSHI MENU -->
-        <div id="view-menu" class="hidden animate-fade-in">
-            <div class="max-w-4xl mx-auto">
-                <!-- Menukaart Header -->
-                <div class="luxury-card border border-salmon-400/35 rounded-2xl p-6 sm:p-10 shadow-2xl relative overflow-hidden">
-                    <!-- Decoratieve roségouden hoeklijnen -->
-                    <div class="absolute top-3 left-3 w-6 h-6 border-t-2 border-l-2 border-salmon-400/50 rounded-tl-md"></div>
-                    <div class="absolute top-3 right-3 w-6 h-6 border-t-2 border-r-2 border-salmon-400/50 rounded-tr-md"></div>
-                    <div class="absolute bottom-3 left-3 w-6 h-6 border-b-2 border-l-2 border-salmon-400/50 rounded-bl-md"></div>
-                    <div class="absolute bottom-3 right-3 w-6 h-6 border-b-2 border-r-2 border-salmon-400/50 rounded-br-md"></div>
+        <!-- VIEW 2: MIJN MENU & MIJN GESCHIEDENIS -->
+        <div id="view-menu" class="hidden space-y-6">
+            <!-- Bovenbalk met Sub-tabs & Acties -->
+            <div class="luxury-card border rosegold-border rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-center bg-ink-950/90 p-1 rounded-xl border rosegold-border w-fit">
+                    <button type="button" id="menu-subtab-current" onclick="switchMenuSubTab('current')"
+                        class="px-3.5 sm:px-5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 rosegold-btn">
+                        <i data-lucide="book-open" class="w-4 h-4"></i>
+                        <span>Huidig Menu</span>
+                        <span id="menu-sub-badge" class="px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-ink-950/30 text-ink-950">0</span>
+                    </button>
+                    <button type="button" id="menu-subtab-history" onclick="switchMenuSubTab('history')"
+                        class="px-3.5 sm:px-5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-2 text-stone-300 hover:text-salmon-300">
+                        <i data-lucide="history" class="w-4 h-4"></i>
+                        <span>Mijn Geschiedenis</span>
+                    </button>
+                </div>
 
-                    <div class="text-center mb-8 pb-6 border-b rosegold-border">
-                        <span class="text-xs uppercase tracking-[0.28em] text-salmon-300/80 font-semibold">Omakase Thuis</span>
-                        <h2 class="font-display text-3xl sm:text-4xl font-semibold tracking-[0.1em] uppercase rosegold-text mt-2">Martine's Sushi Menu</h2>
-                        <p class="text-sm text-stone-400 mt-2">Jouw samengestelde selectie voor een luxe sushi-avond.</p>
-
-                        <!-- Sub-kopjes binnen Mijn Menu -->
-                        <div class="mt-5 inline-flex items-center bg-ink-950/90 p-1 rounded-xl border rosegold-border shadow-inner">
-                            <button type="button" id="menu-subtab-current" onclick="switchMenuSubTab('current')"
-                                class="px-3.5 sm:px-5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 rosegold-btn">
-                                <i data-lucide="utensils" class="w-4 h-4"></i>
-                                <span>Huidig Menu</span>
-                                <span id="menu-sub-badge" class="px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-ink-950/30 text-ink-950">0</span>
-                            </button>
-                            <button type="button" id="menu-subtab-history" onclick="switchMenuSubTab('history')"
-                                class="px-3.5 sm:px-5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-2 text-stone-300 hover:text-salmon-300">
-                                <i data-lucide="history" class="w-4 h-4"></i>
-                                <span>Mijn Geschiedenis</span>
-                            </button>
-                        </div>
-
-                        <div id="menu-actions" class="hidden mt-5 flex flex-wrap justify-center gap-3">
-                            <button onclick="copyMenuToClipboard()" class="px-4 py-2 rounded-xl bg-ink-800 hover:bg-ink-700 text-xs sm:text-sm font-medium text-washi border rosegold-border flex items-center gap-2 transition-colors">
-                                <i data-lucide="copy" class="w-4 h-4 text-salmon-300"></i>
-                                <span>Kopieer menukaart</span>
-                            </button>
-                            <button onclick="clearMenu()" class="px-4 py-2 rounded-xl bg-ink-950 hover:bg-red-950/50 text-xs sm:text-sm font-medium text-stone-400 hover:text-red-300 border border-white/10 flex items-center gap-2 transition-colors">
-                                <i data-lucide="trash-2" class="w-4 h-4"></i>
-                                <span>Menu legen</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- SUB-VIEW 2A: HUIDIG MENU -->
-                    <div id="menu-panel-current">
-                        <!-- Lege menukaart -->
-                        <div id="menu-empty" class="text-center py-12">
-                            <span class="text-4xl block mb-3">🥢</span>
-                            <h3 class="font-display text-xl font-semibold text-washi mb-1">Je menukaart is nog leeg</h3>
-                            <p class="text-sm text-stone-400 mb-5">Klik op het hartje bij een sushi-voorstel om deze toe te voegen aan jouw avondmenu.</p>
-                            <button onclick="switchTab('studio')" class="px-5 py-2.5 rounded-xl rosegold-btn text-sm font-semibold transition-all">
-                                Terug naar Chef Studio
-                            </button>
-                        </div>
-
-                        <!-- Gevulde menukaart -->
-                        <div id="menu-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <!-- Opgeslagen sushi's komen hier -->
-                        </div>
-
-                        <!-- Ingrediënten lijstje -->
-                        <div id="shopping-list-section" class="hidden mt-8 pt-8 border-t rosegold-border">
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
-                                <div>
-                                    <div class="flex items-center gap-2.5 flex-wrap">
-                                        <h3 class="font-display text-xl sm:text-2xl font-semibold tracking-wide rosegold-text flex items-center gap-2">
-                                            <i data-lucide="shopping-basket" class="w-5 h-5 text-salmon-300"></i>
-                                            <span>Ingrediënten lijstje</span>
-                                        </h3>
-                                        <span id="shopping-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-ink-800 text-salmon-300 border rosegold-border">
-                                            0 ingrediënten
-                                        </span>
-                                    </div>
-                                    <p class="text-xs sm:text-sm text-stone-400 mt-1">
-                                        Automatisch samengesteld uit alle gerechten op jouw menu.
-                                    </p>
-                                </div>
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <button type="button" onclick="copyShoppingListToClipboard()"
-                                        class="px-3.5 py-2 rounded-xl bg-ink-800 hover:bg-ink-700 text-xs font-medium text-washi border rosegold-border flex items-center gap-1.5 transition-colors">
-                                        <i data-lucide="clipboard-list" class="w-3.5 h-3.5 text-salmon-300"></i>
-                                        <span>Kopieer lijst</span>
-                                    </button>
-                                </div>
-                            </div>
-
-                            <div id="shopping-list-container" class="bg-ink-950/75 border rosegold-border rounded-xl px-4 sm:px-5 py-2">
-                                <!-- Alle ingrediënten direct onder elkaar -->
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- SUB-VIEW 2B: MIJN GESCHIEDENIS -->
-                    <div id="menu-panel-history" class="hidden animate-fade-in">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
-                            <div>
-                                <h3 class="font-display text-xl sm:text-2xl font-semibold tracking-wide rosegold-text flex items-center gap-2">
-                                    <i data-lucide="history" class="w-5 h-5 text-salmon-300"></i>
-                                    <span>Mijn Geschiedenis</span>
-                                </h3>
-                                <p class="text-xs sm:text-sm text-stone-400 mt-1">
-                                    Alle sushi's en pokébowls die ooit op jouw menu hebben gestaan.
-                                </p>
-                            </div>
-                            <button type="button" id="history-clear-btn" onclick="clearMenuHistory()"
-                                class="hidden self-start sm:self-auto px-3.5 py-2 rounded-xl bg-ink-950 hover:bg-red-950/50 text-xs font-medium text-stone-400 hover:text-red-300 border border-white/10 flex items-center gap-1.5 transition-colors">
-                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                                <span>Geschiedenis wissen</span>
-                            </button>
-                        </div>
-
-                        <!-- Lege geschiedenis -->
-                        <div id="history-empty" class="text-center py-12">
-                            <span class="text-4xl block mb-3">📜</span>
-                            <h3 class="font-display text-xl font-semibold text-washi mb-1">Nog geen geschiedenis</h3>
-                            <p class="text-sm text-stone-400 mb-5">Zodra je een sushi of pokébowl op je menu zet, blijft deze hier altijd bewaard.</p>
-                            <button onclick="switchTab('studio')" class="px-5 py-2.5 rounded-xl rosegold-btn text-sm font-semibold transition-all">
-                                Naar Chef Studio
-                            </button>
-                        </div>
-
-                        <!-- Gevulde geschiedenis -->
-                        <div id="history-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <!-- Geschiedenis-kaarten worden hier gerenderd -->
-                        </div>
-                    </div>
+                <div id="menu-actions" class="hidden flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="copyMenuToClipboard()"
+                        class="px-3.5 py-2 rounded-xl bg-ink-950 hover:bg-ink-800 text-xs sm:text-sm font-medium text-washi border rosegold-border transition-colors flex items-center gap-1.5">
+                        <i data-lucide="copy" class="w-4 h-4 text-salmon-300"></i>
+                        <span>Kopieer menu</span>
+                    </button>
+                    <button type="button" onclick="clearMenu()"
+                        class="px-3.5 py-2 rounded-xl bg-ink-950 hover:bg-red-950/50 text-xs sm:text-sm font-medium text-stone-400 hover:text-red-300 border border-white/10 transition-colors flex items-center gap-1.5">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        <span>Leeg menu</span>
+                    </button>
                 </div>
             </div>
-        </div>
 
-        <!-- VIEW 3: TO GO CHECKLIST -->
-        <div id="view-togo" class="hidden animate-fade-in">
-            <div class="max-w-3xl mx-auto">
-                <div class="luxury-card border border-salmon-400/35 rounded-2xl p-6 sm:p-10 shadow-2xl relative overflow-hidden">
-                    <!-- Decoratieve roségouden hoeklijnen -->
-                    <div class="absolute top-3 left-3 w-6 h-6 border-t-2 border-l-2 border-salmon-400/50 rounded-tl-md"></div>
-                    <div class="absolute top-3 right-3 w-6 h-6 border-t-2 border-r-2 border-salmon-400/50 rounded-tr-md"></div>
-                    <div class="absolute bottom-3 left-3 w-6 h-6 border-b-2 border-l-2 border-salmon-400/50 rounded-bl-md"></div>
-                    <div class="absolute bottom-3 right-3 w-6 h-6 border-b-2 border-r-2 border-salmon-400/50 rounded-br-md"></div>
+            <!-- SUB-PANEL 1: HUIDIG MENU (MEERDERE MENU'S) -->
+            <div id="menu-panel-current" class="space-y-6">
+                <!-- Menu Kiezer & Nieuw Menu -->
+                <div class="luxury-card border rosegold-border rounded-2xl p-4 sm:p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-2" id="menu-selector-tabs"></div>
+                        <button type="button" onclick="toggleNewMenuForm()"
+                            class="px-3 py-1.5 rounded-xl bg-ink-950 hover:bg-ink-800 text-xs font-semibold text-salmon-300 border rosegold-border transition-colors flex items-center gap-1.5">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                            <span>Nieuw menu</span>
+                        </button>
+                    </div>
 
-                    <div class="text-center mb-6 pb-6 border-b rosegold-border">
-                        <span class="text-xs uppercase tracking-[0.28em] text-salmon-300/80 font-semibold">Spullen &amp; Ingrediënten Meenemen</span>
-                        <h2 class="font-display text-3xl sm:text-4xl font-semibold tracking-[0.1em] uppercase rosegold-text mt-2">To Go</h2>
-                        <p class="text-sm text-stone-400 mt-2">Vink af welke spullen en ingrediënten je al hebt ingepakt of klaargelegd.</p>
-
-                        <div class="mt-4 flex flex-wrap items-center justify-center gap-3">
-                            <span id="togo-progress-pill" class="px-3 py-1 rounded-full text-xs font-semibold bg-ink-800 text-salmon-300 border rosegold-border">
-                                0 / 5 spullen afgevinkt
-                            </span>
-                            <button type="button" onclick="resetToGoChecks()"
-                                class="px-3.5 py-1.5 rounded-xl bg-ink-950 hover:bg-ink-800 text-xs font-medium text-stone-300 hover:text-washi border border-white/10 flex items-center gap-1.5 transition-colors">
-                                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-salmon-300"></i>
-                                <span>Alles uitvinken</span>
+                    <!-- Formulier: Nieuw Menu Aanmaken -->
+                    <div id="new-menu-form" class="hidden pt-3 border-t border-white/10 flex flex-col sm:flex-row gap-2">
+                        <input type="text" id="new-menu-name-input" placeholder="Naam van nieuw menu (bijv. Verjaardag, Meidenavond)..."
+                            class="flex-1 bg-ink-950 border border-white/15 rounded-xl px-3.5 py-2 text-sm text-washi placeholder-stone-500 focus:outline-none focus:border-salmon-500">
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="createNewMenu()"
+                                class="px-4 py-2 rounded-xl rosegold-btn text-xs sm:text-sm font-semibold">
+                                Aanmaken
+                            </button>
+                            <button type="button" onclick="toggleNewMenuForm(false)"
+                                class="px-3 py-2 rounded-xl bg-ink-950 hover:bg-ink-800 text-xs text-stone-400 border border-white/10">
+                                Annuleer
                             </button>
                         </div>
                     </div>
 
-                    <!-- Sectie 1: Spullen -->
-                    <div class="mb-2">
-                        <h3 class="font-display text-lg sm:text-xl font-semibold tracking-wide rosegold-text mb-3 flex items-center gap-2">
-                            <i data-lucide="briefcase" class="w-5 h-5 text-salmon-300"></i>
-                            <span>Spullen &amp; Benodigdheden</span>
-                        </h3>
-                        <!-- Afvinklijst Container -->
-                        <ul id="togo-list" class="space-y-2.5 mb-5">
-                            <!-- Dynamisch gevuld door JS -->
-                        </ul>
+                    <!-- Actieve Menu Titel & Hernoemen/Verwijderen -->
+                    <div class="pt-3 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div id="active-menu-display" class="flex items-center gap-2.5 min-w-0">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-salmon-300 shrink-0" aria-hidden="true">
+                                <path d="M3.5 19.5 19.5 3.5"/>
+                                <path d="M6.5 20.5 21 7.5"/>
+                            </svg>
+                            <h2 id="active-menu-title" class="font-serif text-xl sm:text-2xl font-bold text-washi truncate">Avondmenu</h2>
+                        </div>
 
-                        <!-- Zelf extra item toevoegen -->
-                        <div class="pt-4 border-t border-white/10">
-                            <label for="togo-custom-input" class="block text-xs font-semibold uppercase tracking-wider text-stone-400 mb-2">
-                                Extra item toevoegen
-                            </label>
-                            <div class="flex gap-2">
-                                <input type="text" id="togo-custom-input" placeholder="Bijv. Eetstokjes, bakjes, koeltas..."
-                                    class="flex-1 bg-ink-950 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-washi placeholder-stone-500 focus:outline-none focus:border-salmon-500 focus:ring-1 focus:ring-salmon-500 transition-all">
-                                <button type="button" onclick="addCustomToGoItem()"
-                                    class="px-4 py-2.5 rounded-xl rosegold-btn text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-all">
-                                    <i data-lucide="plus" class="w-4 h-4"></i>
-                                    <span>Toevoegen</span>
+                        <div id="active-menu-controls" class="flex items-center gap-2 shrink-0">
+                            <button type="button" onclick="toggleRenameMenuForm(true)"
+                                class="px-3 py-1.5 rounded-xl bg-ink-950 hover:bg-ink-800 text-xs font-medium text-stone-300 hover:text-washi border border-white/10 transition-colors flex items-center gap-1.5">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5 text-salmon-300"></i>
+                                <span>Hernoem</span>
+                            </button>
+                            <button type="button" id="delete-menu-btn" onclick="deleteActiveMenu()"
+                                class="hidden px-3 py-1.5 rounded-xl bg-ink-950 hover:bg-red-950/50 text-xs font-medium text-stone-400 hover:text-red-300 border border-white/10 transition-colors flex items-center gap-1.5">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                <span>Verwijder menu</span>
+                            </button>
+                        </div>
+
+                        <!-- Hernoem Formulier -->
+                        <div id="rename-menu-form" class="hidden w-full flex flex-col sm:flex-row gap-2">
+                            <input type="text" id="rename-menu-name-input" placeholder="Nieuwe menunaam..."
+                                class="flex-1 bg-ink-950 border border-white/15 rounded-xl px-3.5 py-2 text-sm text-washi focus:outline-none focus:border-salmon-500">
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="saveRenamedMenu()"
+                                    class="px-4 py-2 rounded-xl rosegold-btn text-xs sm:text-sm font-semibold">
+                                    Opslaan
+                                </button>
+                                <button type="button" onclick="toggleRenameMenuForm(false)"
+                                    class="px-3 py-2 rounded-xl bg-ink-950 hover:bg-ink-800 text-xs text-stone-400 border border-white/10">
+                                    Annuleer
                                 </button>
                             </div>
                         </div>
                     </div>
+                </div>
 
-                    <!-- Sectie 2: Ingrediënten Afvinklijst -->
-                    <div class="mt-8 pt-8 border-t rosegold-border">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
-                            <div>
-                                <div class="flex items-center gap-2.5 flex-wrap">
-                                    <h3 class="font-display text-lg sm:text-xl font-semibold tracking-wide rosegold-text flex items-center gap-2">
-                                        <i data-lucide="shopping-basket" class="w-5 h-5 text-salmon-300"></i>
-                                        <span>Ingrediënten Afvinklijst</span>
-                                    </h3>
-                                    <span id="togo-ingredients-progress" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-ink-800 text-salmon-300 border rosegold-border">
-                                        0 afgevinkt
-                                    </span>
-                                </div>
-                                <p class="text-xs sm:text-sm text-stone-400 mt-1">
-                                    Alle ingrediënten waarmee je de sushi's en pokébowls kunt maken.
-                                </p>
+                <!-- Leeg Menu Staat -->
+                <div id="menu-empty" class="luxury-card border rosegold-border border-dashed rounded-2xl p-8 sm:p-12 text-center flex flex-col items-center justify-center">
+                    <div class="w-14 h-14 rounded-2xl bg-ink-950 border rosegold-border flex items-center justify-center mb-4 text-salmon-300">
+                        <i data-lucide="book-open" class="w-7 h-7"></i>
+                    </div>
+                    <h3 class="font-serif text-xl font-bold text-washi mb-2">Dit menu is nog leeg</h3>
+                    <p class="text-sm text-stone-400 max-w-md mb-5">
+                        Bedenk sushi of pokébowls in de Chef Studio en klik op <strong class="text-salmon-300">Op menu</strong> om ze hier te bewaren.
+                    </p>
+                    <button type="button" onclick="switchTab('studio')"
+                        class="px-5 py-2.5 rounded-xl rosegold-btn text-sm font-semibold flex items-center gap-2">
+                        <i data-lucide="chef-hat" class="w-4 h-4"></i>
+                        <span>Ga naar Chef Studio</span>
+                    </button>
+                </div>
+
+                <!-- Opgeslagen Gerechten Grid -->
+                <div id="menu-list" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+                <!-- Ingrediënten Lijstje voor dit Menu -->
+                <div id="shopping-list-section" class="hidden luxury-card border rosegold-border rounded-2xl p-5 sm:p-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-white/10">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-ink-950 border rosegold-border flex items-center justify-center text-salmon-300">
+                                <i data-lucide="clipboard-list" class="w-5 h-5"></i>
                             </div>
-                            <button type="button" onclick="resetToGoIngredientChecks()"
-                                class="self-start sm:self-auto px-3 py-1.5 rounded-xl bg-ink-950 hover:bg-ink-800 text-xs font-medium text-stone-300 hover:text-washi border border-white/10 flex items-center gap-1.5 transition-colors">
-                                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-salmon-300"></i>
-                                <span>Ingrediënten uitvinken</span>
+                            <div>
+                                <h3 class="font-serif text-lg sm:text-xl font-bold text-washi">Ingrediënten lijstje</h3>
+                                <p class="text-xs text-stone-400">Alles wat je nodig hebt voor dit menu op een rij</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span id="shopping-count-badge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-ink-950 text-salmon-300 border rosegold-border">
+                                0 ingrediënten
+                            </span>
+                            <button type="button" onclick="copyShoppingListToClipboard()"
+                                class="px-3.5 py-2 rounded-xl bg-ink-950 hover:bg-ink-800 text-xs font-semibold text-washi border rosegold-border transition-colors flex items-center gap-1.5">
+                                <i data-lucide="copy" class="w-3.5 h-3.5 text-salmon-300"></i>
+                                <span>Kopieer lijstje</span>
                             </button>
                         </div>
+                    </div>
+                    <div id="shopping-list-container" class="mt-3"></div>
+                </div>
+            </div>
 
-                        <div id="togo-ingredients-list" class="space-y-6">
-                            <!-- Dynamisch gevuld door JS -->
+            <!-- SUB-PANEL 2: MIJN GESCHIEDENIS -->
+            <div id="menu-panel-history" class="hidden space-y-5">
+                <div class="luxury-card border rosegold-border rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="font-serif text-xl sm:text-2xl font-bold rosegold-text">Mijn Geschiedenis</h2>
+                        <p class="text-xs sm:text-sm text-stone-400 mt-0.5">
+                            Alle sushi's en pokébowls die ooit op een van je menu's hebben gestaan.
+                        </p>
+                    </div>
+                    <button type="button" id="history-clear-btn" onclick="clearMenuHistory()"
+                        class="hidden px-3.5 py-2 rounded-xl bg-ink-950 hover:bg-red-950/50 text-xs font-medium text-stone-400 hover:text-red-300 border border-white/10 transition-colors flex items-center gap-1.5 self-start sm:self-auto">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        <span>Wis geschiedenis</span>
+                    </button>
+                </div>
+
+                <div id="history-empty" class="luxury-card border rosegold-border border-dashed rounded-2xl p-8 sm:p-12 text-center flex flex-col items-center justify-center">
+                    <div class="w-14 h-14 rounded-2xl bg-ink-950 border rosegold-border flex items-center justify-center mb-4 text-salmon-300">
+                        <i data-lucide="history" class="w-7 h-7"></i>
+                    </div>
+                    <h3 class="font-serif text-xl font-bold text-washi mb-2">Nog geen geschiedenis</h3>
+                    <p class="text-sm text-stone-400 max-w-md">
+                        Zodra je een sushi of pokébowl op een menu zet, blijft die hier automatisch bewaard voor later.
+                    </p>
+                </div>
+
+                <div id="history-list" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+            </div>
+        </div>
+
+        <!-- VIEW 3: TO GO CHECKLIST -->
+        <div id="view-togo" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Spullen Meenemen -->
+                <section class="lg:col-span-5 luxury-card border rosegold-border rounded-2xl p-5 sm:p-6 space-y-5">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <h2 class="font-serif text-xl sm:text-2xl font-bold rosegold-text">To Go Spullen</h2>
+                            <p id="togo-progress-pill" class="text-xs text-stone-400 mt-1">0 / 5 spullen afgevinkt</p>
+                        </div>
+                        <button type="button" onclick="resetToGoChecks()"
+                            class="px-3 py-1.5 rounded-xl bg-ink-950 hover:bg-ink-800 text-xs font-medium text-stone-400 hover:text-washi border border-white/10 transition-colors">
+                            Alles uitvinken
+                        </button>
+                    </div>
+
+                    <ul id="togo-list" class="space-y-2.5"></ul>
+
+                    <div class="pt-4 border-t border-white/10">
+                        <label for="togo-custom-input" class="block text-xs font-semibold uppercase tracking-wider text-stone-400 mb-2">
+                            Extra item toevoegen
+                        </label>
+                        <div class="flex gap-2">
+                            <input type="text" id="togo-custom-input" placeholder="Bijv. Koeltas, Eetstokjes, Bakjes..."
+                                class="flex-1 bg-ink-950 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-washi placeholder-stone-500 focus:outline-none focus:border-salmon-500">
+                            <button type="button" onclick="addCustomToGoItem()"
+                                class="px-3.5 py-2.5 rounded-xl rosegold-btn font-semibold flex items-center justify-center"
+                                title="Toevoegen">
+                                <i data-lucide="plus" class="w-4 h-4"></i>
+                            </button>
                         </div>
                     </div>
-                </div>
+                </section>
+
+                <!-- Ingrediënten Meenemen -->
+                <section class="lg:col-span-7 luxury-card border rosegold-border rounded-2xl p-5 sm:p-6 space-y-5">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <h2 class="font-serif text-xl sm:text-2xl font-bold text-washi">Ingrediënten Checklist</h2>
+                            <p id="togo-ingredients-progress" class="text-xs text-stone-400 mt-1">0 ingrediënten afgevinkt</p>
+                        </div>
+                        <button type="button" onclick="resetToGoIngredientChecks()"
+                            class="px-3 py-1.5 rounded-xl bg-ink-950 hover:bg-ink-800 text-xs font-medium text-stone-400 hover:text-washi border border-white/10 transition-colors">
+                            Reset ingrediënten
+                        </button>
+                    </div>
+
+                    <div id="togo-ingredients-list" class="space-y-5"></div>
+                </section>
             </div>
         </div>
     </main>
+
+    <!-- Menu Kiezer Modal (kies op welk menu een gerecht komt) -->
+    <div id="menu-picker-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
+        onclick="if (event.target === this) closeMenuPickerModal()">
+        <div class="w-full max-w-md luxury-card border border-salmon-400/40 rounded-2xl p-6 shadow-2xl animate-fade-in relative space-y-5">
+            <button type="button" onclick="closeMenuPickerModal()"
+                class="absolute top-4 right-4 p-1.5 rounded-lg text-stone-400 hover:text-washi hover:bg-ink-800 transition-colors"
+                title="Sluiten">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div>
+                <p class="text-[11px] uppercase tracking-wider text-salmon-300 font-semibold">Zet op menu</p>
+                <h2 id="menu-picker-dish-name" class="font-serif text-xl font-bold text-washi mt-0.5 pr-8">Gerecht</h2>
+                <p class="text-xs text-stone-400 mt-1">Kies een of meerdere menu's voor dit gerecht.</p>
+            </div>
+
+            <div id="menu-picker-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+
+            <div class="pt-4 border-t border-white/10 space-y-2">
+                <label for="menu-picker-new-input" class="block text-xs font-semibold uppercase tracking-wider text-stone-400">
+                    Of maak direct een nieuw menu aan
+                </label>
+                <div class="flex gap-2">
+                    <input type="text" id="menu-picker-new-input" placeholder="Naam van nieuw menu..."
+                        class="flex-1 bg-ink-950 border border-white/15 rounded-xl px-3.5 py-2 text-sm text-washi placeholder-stone-500 focus:outline-none focus:border-salmon-500">
+                    <button type="button" onclick="createMenuFromPicker()"
+                        class="px-4 py-2 rounded-xl rosegold-btn text-xs font-semibold shrink-0">
+                        Maak &amp; zet erop
+                    </button>
+                </div>
+            </div>
+
+            <button type="button" onclick="closeMenuPickerModal()"
+                class="w-full py-2.5 rounded-xl bg-ink-950 hover:bg-ink-800 text-xs sm:text-sm font-semibold text-washi border border-white/10 transition-colors">
+                Klaar
+            </button>
+        </div>
+    </div>
+
+    <!-- Pokébowl Bereiding & Opmaak Uitleg Modal -->
+    <div id="pokebowl-guide-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm"
+        onclick="if (event.target === this) closePokebowlGuide()">
+        <div class="w-full max-w-2xl max-h-[90vh] overflow-y-auto luxury-card border border-salmon-400/40 rounded-2xl shadow-2xl animate-fade-in relative">
+            <button type="button" onclick="closePokebowlGuide()"
+                class="sticky top-3 float-right mr-3 mt-3 z-20 p-2 rounded-xl bg-ink-950/90 hover:bg-ink-800 text-stone-300 hover:text-washi border border-white/15 backdrop-blur-md transition-colors"
+                title="Sluiten">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <!-- Foto Preview bovenaan de uitleg -->
+            <div id="pokebowl-guide-media" class="w-full h-52 sm:h-60 bg-ink-950 border-b border-white/10 overflow-hidden -mt-11"></div>
+
+            <div class="p-5 sm:p-6 space-y-5">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                        <p class="text-[11px] uppercase tracking-wider text-salmon-300 font-semibold flex items-center gap-1.5">
+                            <i data-lucide="chef-hat" class="w-3.5 h-3.5"></i>
+                            <span>Bereiding &amp; Opmaak zoals op de foto</span>
+                        </p>
+                        <h2 id="pokebowl-guide-title" class="font-serif text-xl sm:text-2xl font-bold text-washi mt-1">Pokébowl</h2>
+                        <div id="pokebowl-guide-badges" class="flex flex-wrap items-center gap-1.5 mt-2"></div>
+                    </div>
+                    <span id="pokebowl-guide-time" class="hidden px-3 py-1 rounded-full text-xs font-semibold bg-ink-950 text-gold-300 border rosegold-border flex items-center gap-1.5">
+                        <i data-lucide="clock" class="w-3.5 h-3.5 text-salmon-300"></i>
+                        <span id="pokebowl-guide-time-text">15 min</span>
+                    </span>
+                </div>
+
+                <!-- Laadstatus -->
+                <div id="pokebowl-guide-loading" class="hidden p-5 rounded-xl bg-ink-950/80 border rosegold-border flex items-center gap-4">
+                    <div class="w-10 h-10 rounded-xl bg-salmon-500/15 border border-salmon-400/30 flex items-center justify-center shrink-0">
+                        <i data-lucide="loader-2" class="w-5 h-5 text-salmon-300 animate-spin"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-semibold text-washi">De chef bekijkt de foto en schrijft de opmaak-stappen...</p>
+                        <p class="text-xs text-stone-400 mt-0.5">Even geduld, zo zie je precies hoe je deze bowl net zo mooi opbouwt.</p>
+                    </div>
+                </div>
+
+                <!-- Inhoud van de uitleg -->
+                <div id="pokebowl-guide-content" class="space-y-5"></div>
+
+                <!-- Onderste knoppen -->
+                <div class="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
+                    <button type="button" id="pokebowl-guide-copy-btn" onclick="copyPokebowlGuideToClipboard()"
+                        class="px-4 py-2.5 rounded-xl bg-ink-950 hover:bg-ink-800 text-xs sm:text-sm font-medium text-washi border rosegold-border transition-colors flex items-center gap-2">
+                        <i data-lucide="copy" class="w-4 h-4 text-salmon-300"></i>
+                        <span>Kopieer uitleg</span>
+                    </button>
+                    <button type="button" onclick="closePokebowlGuide()"
+                        class="px-5 py-2.5 rounded-xl rosegold-btn text-xs sm:text-sm font-semibold">
+                        Sluiten
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Google Account Modal -->
+    <div id="account-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
+        onclick="if (event.target === this) closeAccountModal()">
+        <div class="w-full max-w-md luxury-card border border-salmon-400/40 rounded-2xl p-6 shadow-2xl animate-fade-in relative">
+            <button type="button" onclick="closeAccountModal()"
+                class="absolute top-4 right-4 p-1.5 rounded-lg text-stone-400 hover:text-washi hover:bg-ink-800 transition-colors"
+                title="Sluiten">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div class="flex items-center gap-3 mb-5">
+                <div class="w-10 h-10 rounded-xl bg-ink-950 border rosegold-border flex items-center justify-center">
+                    <svg viewBox="0 0 24 24" class="w-5 h-5" aria-hidden="true">
+                        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                        <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58l3.76 2.91c2.2-2.03 3.66-5.02 3.66-8.73z"/>
+                        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/>
+                        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.76-2.91c-.98.66-2.23 1.06-3.52 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="font-display text-lg font-semibold tracking-wide rosegold-text">Google Account</h2>
+                    <p class="text-xs text-stone-400">Bewaar al je keuzes &amp; menu's automatisch</p>
+                </div>
+            </div>
+
+            <!-- Uitgelogde weergave -->
+            <div id="account-signed-out-view" class="space-y-4">
+                <p class="text-xs sm:text-sm text-stone-300 leading-relaxed">
+                    Log in met je Google-account om je gekozen ingrediënten, al je zelfgemaakte menu's, geschiedenis en To Go-lijsten veilig te bewaren voor de volgende keer.
+                </p>
+
+                <button type="button" id="google-signin-btn" onclick="triggerGoogleSignIn()"
+                    class="w-full py-3 px-4 rounded-xl bg-washi hover:bg-white text-ink-950 font-semibold text-sm flex items-center justify-center gap-3 shadow-lg transition-all disabled:opacity-50">
+                    <svg viewBox="0 0 24 24" class="w-5 h-5" aria-hidden="true">
+                        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                        <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58l3.76 2.91c2.2-2.03 3.66-5.02 3.66-8.73z"/>
+                        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/>
+                        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.76-2.91c-.98.66-2.23 1.06-3.52 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                    </svg>
+                    <span>Inloggen met Google</span>
+                </button>
+
+                <p id="account-auth-message" class="hidden p-3 rounded-xl bg-amber-950/40 border border-amber-500/30 text-xs text-amber-200 leading-relaxed"></p>
+            </div>
+
+            <!-- Ingelogde weergave -->
+            <div id="account-signed-in-view" class="hidden space-y-4">
+                <div class="p-3.5 rounded-xl bg-ink-950/80 border rosegold-border flex items-center gap-3.5">
+                    <div id="account-profile-avatar" class="w-12 h-12 rounded-full bg-salmon-500/20 border border-salmon-400/40 flex items-center justify-center text-salmon-300 font-bold text-lg shrink-0 overflow-hidden"></div>
+                    <div class="min-w-0">
+                        <p id="account-profile-name" class="text-sm font-bold text-washi truncate">Gebruiker</p>
+                        <p id="account-profile-email" class="text-xs text-stone-400 truncate"></p>
+                    </div>
+                </div>
+
+                <div class="p-3 rounded-xl bg-ink-950/60 border border-white/10 flex items-center justify-between gap-2 text-xs">
+                    <span class="text-stone-400">Laatste opslag:</span>
+                    <span id="account-last-saved" class="font-medium text-salmon-300">Automatisch actief</span>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="triggerManualCloudSave()"
+                        class="flex-1 py-2.5 px-4 rounded-xl rosegold-btn text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all">
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                        <span>Nu opslaan</span>
+                    </button>
+                    <button type="button" onclick="triggerGoogleSignOut()"
+                        class="py-2.5 px-4 rounded-xl bg-ink-950 hover:bg-red-950/50 text-xs sm:text-sm font-medium text-stone-300 hover:text-red-300 border border-white/10 transition-colors">
+                        Uitloggen
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- Instellingen Modal (API-sleutel & Telefoon-app hulp) -->
     <div id="settings-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
@@ -773,6 +1056,8 @@
         const apiKey = "";
         const API_KEY_STORAGE_KEY = 'martines_sushi_api_key_v1';
         const STORAGE_KEY = 'martines_sushi_menu_v1';
+        const MENUS_STORAGE_KEY = 'martines_sushi_menus_v2';
+        const ACTIVE_MENU_STORAGE_KEY = 'martines_sushi_active_menu_v2';
         const HISTORY_STORAGE_KEY = 'martines_sushi_history_v1';
         const TOGO_STORAGE_KEY = 'martines_sushi_togo_v1';
         const TOGO_INGREDIENTS_STORAGE_KEY = 'martines_sushi_togo_ingredients_v1';
@@ -922,7 +1207,9 @@
             pokebowl: new Set(['Signature Bowl', 'Crunchy Bowl', 'Fresh & Light'])
         };
         let currentCreations = [];
-        let savedMenu = loadMenuFromStorage();
+        let savedMenus = loadMenusFromStorage();
+        let activeMenuId = loadActiveMenuId();
+        let savedMenu = getActiveMenu().items;
         let menuHistory = loadHistoryFromStorage();
         let activeMenuSubTab = 'current';
         let toGoItems = loadToGoFromStorage();
@@ -930,6 +1217,10 @@
         let desiredCount = 10;
         let autoGeneratePhotos = true;
         let isGenerating = false;
+        let menuPickerDish = null;
+        let activeGuideDish = null;
+        let isApplyingCloudState = false;
+        let cloudSaveTimer = null;
 
         let photoQueue = [];
         let activePhotoWorkers = 0;
@@ -938,8 +1229,19 @@
         const MAX_CONCURRENT_PHOTOS = 2;
 
         window.addEventListener('DOMContentLoaded', () => {
-            // Zorg dat alle huidige menu-items ook direct in de geschiedenis staan
-            savedMenu.forEach(item => addToMenuHistory(item, false));
+            // Toon de bruine glans intro exact 1 seconde en laat deze daarna vloeiend verdwijnen
+            const introSplash = document.getElementById('app-intro-splash');
+            if (introSplash) {
+                setTimeout(() => {
+                    introSplash.classList.add('splash-hidden');
+                    setTimeout(() => introSplash.remove(), 400);
+                }, 1000);
+            }
+
+            // Zorg dat alle huidige menu-items uit alle menu's ook direct in de geschiedenis staan
+            savedMenus.forEach(menu => {
+                (menu.items || []).forEach(item => addToMenuHistory(item, false));
+            });
             saveHistoryToStorage();
 
             renderIngredients();
@@ -952,6 +1254,26 @@
             updateApiKeyStatusBadge();
             initMobileAppIconAndManifest();
             lucide.createIcons();
+
+            // Toegankelijkheid: knoppen met alleen een icoon krijgen hun title als voorleestekst
+            document.querySelectorAll('button[title]:not([aria-label])').forEach(btn => {
+                btn.setAttribute('aria-label', btn.getAttribute('title'));
+            });
+
+            // Escape sluit het open pop-upvenster
+            document.addEventListener('keydown', (e) => {
+                if (e.key !== 'Escape' || e.defaultPrevented) return;
+                const closers = [
+                    ['pokebowl-guide-modal', closePokebowlGuide],
+                    ['menu-picker-modal', closeMenuPickerModal],
+                    ['account-modal', closeAccountModal],
+                    ['settings-modal', closeSettingsModal]
+                ];
+                for (const [id, close] of closers) {
+                    const el = document.getElementById(id);
+                    if (el && !el.classList.contains('hidden')) { close(); break; }
+                }
+            });
 
             const customInput = document.getElementById('custom-ingredient-input');
             if (customInput) {
@@ -969,6 +1291,42 @@
                     if (e.key === 'Enter') {
                         e.preventDefault();
                         addCustomToGoItem();
+                    }
+                });
+            }
+
+            const newMenuInput = document.getElementById('new-menu-name-input');
+            if (newMenuInput) {
+                newMenuInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        createNewMenu();
+                    } else if (e.key === 'Escape') {
+                        toggleNewMenuForm(false);
+                    }
+                });
+            }
+
+            const renameMenuInput = document.getElementById('rename-menu-name-input');
+            if (renameMenuInput) {
+                renameMenuInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        saveRenamedMenu();
+                    } else if (e.key === 'Escape') {
+                        toggleRenameMenuForm(false);
+                    }
+                });
+            }
+
+            const menuPickerNewInput = document.getElementById('menu-picker-new-input');
+            if (menuPickerNewInput) {
+                menuPickerNewInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        createMenuFromPicker();
+                    } else if (e.key === 'Escape') {
+                        closeMenuPickerModal();
                     }
                 });
             }
@@ -1000,6 +1358,7 @@
             desiredCount = Math.max(1, Math.min(25, num));
             renderCountSelector();
             updateRotateUI();
+            scheduleCloudSave();
         }
 
         function adjustDesiredCount(delta) {
@@ -1009,11 +1368,53 @@
         function toggleAutoPhotos() {
             const toggle = document.getElementById('auto-photo-toggle');
             autoGeneratePhotos = toggle ? toggle.checked : true;
+            scheduleCloudSave();
         }
 
         // ==========================================
         // 3. UI RENDERING (INGREDIËNTEN, TYPES, TABS)
         // ==========================================
+        function getCategoryIcon(categoryId) {
+            const icons = {
+                // Gestileerde vis voor Vis & Zeevruchten
+                vis: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5" aria-hidden="true">
+                        <path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z"/>
+                        <path d="M18 12v.5"/>
+                        <path d="M16 17.93a9.77 9.77 0 0 1 0-11.86"/>
+                        <path d="M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33"/>
+                    </svg>`,
+                // Verfijnde vlees- & ei-snede voor Vlees & Ei
+                vlees: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5" aria-hidden="true">
+                        <circle cx="12.5" cy="8.5" r="2.5"/>
+                        <path d="M12.5 2a6.5 6.5 0 0 0-6.22 4.6c-1.1 3.13-.78 3.9-3.18 6.08A3 3 0 0 0 5 18c4 0 8.4-1.8 11.4-4.3A6.5 6.5 0 0 0 12.5 2Z"/>
+                        <path d="m18.5 6 2.19 4.5a6.48 6.48 0 0 1 .31 2 6.49 6.49 0 0 1-2.6 5.2C15.4 20.2 11 22 7 22a3 3 0 0 1-2.68-1.66L2.4 16.5"/>
+                    </svg>`,
+                // Botanisch blaadje voor Groente & Fruit
+                groente: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5" aria-hidden="true">
+                        <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+                        <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+                    </svg>`,
+                // Sausdruppel & topping-accent voor Toppings & Sauzen
+                sauzen: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5" aria-hidden="true">
+                        <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+                        <path d="M9.5 14.5a3.5 3.5 0 0 0 3.5 2.5"/>
+                    </svg>`,
+                // Rijstkommetje voor Sushi Basis (To Go)
+                basis: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5" aria-hidden="true">
+                        <path d="M4 11h16a1 1 0 0 1 1 1v.5c0 4.14-3.36 7.5-7.5 7.5h-3C6.36 20 3 16.64 3 12.5V12a1 1 0 0 1 1-1Z"/>
+                        <path d="M7 11c0-2.5 2.24-4.5 5-4.5s5 2 5 4.5"/>
+                        <path d="M9 20h6"/>
+                    </svg>`,
+                // Luxe sterretje voor Eigen Ingrediënten
+                eigen: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5" aria-hidden="true">
+                        <path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2L12 3z"/>
+                    </svg>`
+            };
+
+            const svg = icons[categoryId] || icons.eigen;
+            return `<span class="w-5 h-5 rounded-md bg-ink-950 border rosegold-border inline-flex items-center justify-center text-salmon-300 shrink-0 shadow-sm">${svg}</span>`;
+        }
+
         function escapeHtml(str) {
             if (str === null || str === undefined) return '';
             return String(str)
@@ -1040,8 +1441,8 @@
 
             container.innerHTML = categoriesToRender.map(cat => `
                 <div>
-                    <h3 class="text-xs font-semibold uppercase tracking-wider text-stone-400 mb-2 flex items-center gap-1.5">
-                        <span>${cat.icon}</span>
+                    <h3 class="text-xs font-semibold uppercase tracking-wider text-stone-400 mb-2 flex items-center gap-2">
+                        ${getCategoryIcon(cat.id)}
                         <span>${escapeHtml(cat.title)}</span>
                     </h3>
                     <div class="flex flex-wrap gap-1.5">
@@ -1073,6 +1474,7 @@
             }
             renderIngredients();
             updateCounts();
+            scheduleCloudSave();
         }
 
         function applyPreset(presetKey) {
@@ -1081,6 +1483,7 @@
             selectedIngredients = new Set(list);
             renderIngredients();
             updateCounts();
+            scheduleCloudSave();
             const labels = {
                 klassiek: 'Klassieke Basis geladen!',
                 luxe: 'Luxe Avond ingrediënten geladen!',
@@ -1090,11 +1493,77 @@
             showToast(labels[presetKey] || 'Selectie bijgewerkt.', 'info');
         }
 
-        function addCustomIngredient() {
+        const COMMON_NON_FOOD_NAMES = new Set([
+            'lynn', 'martine', 'jan', 'piet', 'klaas', 'kees', 'henk', 'peter', 'paul', 'mark', 'marc', 'erik', 'eric',
+            'tom', 'tim', 'sam', 'max', 'sem', 'luuk', 'lucas', 'levi', 'noah', 'finn', 'daan', 'bram', 'lars', 'jesse',
+            'milan', 'stijn', 'thijs', 'thomas', 'ruben', 'sander', 'jeroen', 'bas', 'bart', 'rik', 'rick', 'nick', 'mike',
+            'kevin', 'dennis', 'frank', 'hans', 'willem', 'johan', 'rob', 'ron', 'joost', 'koen', 'hugo', 'teun', 'gijs',
+            'emma', 'sophie', 'sofie', 'julia', 'anna', 'anne', 'lisa', 'sara', 'sarah', 'eva', 'lot', 'lotte', 'tess',
+            'tessa', 'mila', 'zoe', 'zoë', 'nora', 'noa', 'fleur', 'sanne', 'anouk', 'iris', 'amber', 'laura', 'linda',
+            'sandra', 'monique', 'esther', 'ingrid', 'karin', 'marieke', 'kim', 'kelly', 'nina', 'roos', 'yara', 'liv',
+            'linn', 'luna', 'esmee', 'femke', 'maud', 'veerle', 'bo', 'floor', 'sterre', 'lieke', 'merel', 'danique',
+            'mama', 'papa', 'oma', 'opa', 'broer', 'zus', 'vriend', 'vriendin', 'mens', 'persoon', 'hond', 'kat',
+            'tafel', 'stoel', 'telefoon', 'auto', 'fiets', 'schoen', 'boek', 'pen', 'steen', 'plastic', 'papier'
+        ]);
+
+        let isValidatingIngredient = false;
+
+        async function validateFoodIngredientWithAi(rawInput) {
+            const url = geminiUrl('gemini-3-flash-preview', 'generateContent');
+            const prompt = `Beoordeel of de volgende invoer een echt, eetbaar voedingsmiddel of keukeningrediënt is (geschikt om te koken of voor sushi/pokébowl).
+Invoer: "${rawInput}"
+
+Strenge regels:
+- Namen van mensen (voornamen, achternamen of bijnamen zoals Lynn, Martine, Jan, Sophie, Bram, enz.) zijn NOOIT toegestaan -> is_food: false.
+- Niet-eetbare voorwerpen, huisdieren, plaatsnamen, onzinwoorden of willekeurige tekst zijn NOOIT toegestaan -> is_food: false.
+- Echt eten, ingrediënten, kruiden, sauzen, vis, vlees, groente, fruit, noten, kaas of Japanse ingrediënten (ook met een kleine spelfout) zijn WEL toegestaan -> is_food: true.
+- Geef bij "reason" een korte, vriendelijke Nederlandse uitleg (max 1 zin) als is_food false is.
+
+Geef uitsluitend geldig JSON terug.`;
+
+            const res = await fetchWithRetry(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: prompt }] }],
+                    generationConfig: {
+                        temperature: 0.1,
+                        responseMimeType: 'application/json',
+                        responseSchema: {
+                            type: 'OBJECT',
+                            properties: {
+                                is_food: { type: 'BOOLEAN' },
+                                reason: { type: 'STRING' }
+                            },
+                            required: ['is_food', 'reason']
+                        }
+                    }
+                })
+            }, 0);
+
+            const data = await res.json();
+            const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            const cleaned = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
+            const parsed = JSON.parse(cleaned);
+            if (typeof parsed?.is_food !== 'boolean') {
+                throw new Error('Ongeldige validatie-respons');
+            }
+            return parsed;
+        }
+
+        async function addCustomIngredient() {
+            if (isValidatingIngredient) return;
             const input = document.getElementById('custom-ingredient-input');
+            const btn = document.getElementById('custom-ingredient-btn');
             if (!input) return;
             const raw = input.value.trim();
             if (!raw) return;
+
+            // Basischeck: moet echte letters bevatten en niet alleen tekens/cijfers
+            if (!/[a-zA-ZÀ-ÿ]{2,}/.test(raw) || raw.length > 50) {
+                showToast('Vul een geldig eetbaar ingrediënt in.', 'error');
+                return;
+            }
 
             const allExisting = [
                 ...INGREDIENT_CATEGORIES.flatMap(c => c.items),
@@ -1104,16 +1573,64 @@
 
             if (existingMatch) {
                 selectedIngredients.add(existingMatch);
-            } else {
-                customIngredients.push(raw);
-                selectedIngredients.add(raw);
+                input.value = '';
+                renderIngredients();
+                renderToGoIngredientsList();
+                updateCounts();
+                scheduleCloudSave();
+                showToast(`"${existingMatch}" geselecteerd!`, 'success');
+                return;
             }
 
+            // Snelle lokale blokkade voor bekende namen en niet-eetbare woorden
+            const normalizedWords = raw.toLowerCase().split(/\s+/).filter(Boolean);
+            const isDirectBlocked = COMMON_NON_FOOD_NAMES.has(raw.toLowerCase()) ||
+                (normalizedWords.length > 0 && normalizedWords.every(w => COMMON_NON_FOOD_NAMES.has(w)));
+            if (isDirectBlocked) {
+                showToast(`"${raw}" is geen eten — voeg alleen echte ingrediënten toe!`, 'error');
+                input.select();
+                return;
+            }
+
+            // AI-controle of de invoer echt eetbaar is (en geen persoonsnaam of voorwerp)
+            isValidatingIngredient = true;
+            input.disabled = true;
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin text-salmon-300"></i>`;
+                lucide.createIcons();
+            }
+
+            try {
+                const check = await validateFoodIngredientWithAi(raw);
+                if (!check.is_food) {
+                    showToast(check.reason || `"${raw}" is geen eetbaar ingrediënt. Voeg alleen echt eten toe!`, 'error');
+                    input.disabled = false;
+                    input.focus();
+                    input.select();
+                    return;
+                }
+            } catch (err) {
+                // Als de AI-check tijdelijk niet bereikbaar is, laten we het door nadat de lokale check is geslaagd
+                console.warn('AI ingrediënt-controle overgeslagen:', err);
+            } finally {
+                isValidatingIngredient = false;
+                input.disabled = false;
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = `<i data-lucide="plus" class="w-4 h-4"></i>`;
+                    lucide.createIcons();
+                }
+            }
+
+            customIngredients.push(raw);
+            selectedIngredients.add(raw);
             input.value = '';
             renderIngredients();
             renderToGoIngredientsList();
             updateCounts();
-            showToast(`"${existingMatch || raw}" toegevoegd!`, 'success');
+            scheduleCloudSave();
+            showToast(`"${raw}" toegevoegd!`, 'success');
         }
 
         // ==========================================
@@ -1152,9 +1669,9 @@
             return selectedTypesByMode[creationMode];
         }
 
-        function setCreationMode(mode) {
+        function setCreationMode(mode, silent = false) {
             if (mode !== 'sushi' && mode !== 'pokebowl') return;
-            if (creationMode === mode) return;
+            if (creationMode === mode && !silent) return;
 
             creationMode = mode;
 
@@ -1184,12 +1701,26 @@
                     : 'Sushirijst & nori zijn standaard aanwezig.';
             }
             if (typesLabel) {
-                typesLabel.textContent = isPoke ? 'Gewenste pokébowl-stijlen' : 'Gewenste sushi-types';
+                typesLabel.textContent = isPoke ? 'Pokébowl-stijlen' : 'Sushi types';
             }
             if (genBtnLabel) {
                 genBtnLabel.textContent = isPoke ? 'Bedenk Pokébowl Creaties' : 'Bedenk Sushi Creaties';
             }
-            if (emptyIcon) emptyIcon.textContent = isPoke ? '🥗' : '🍱';
+            if (emptyIcon) {
+                emptyIcon.innerHTML = isPoke
+                    ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" class="w-8 h-8" aria-hidden="true">
+                            <path d="M3.5 11.5h17a.5.5 0 0 1 .5.5c0 4.42-3.58 8-8 8h-2c-4.42 0-8-3.58-8-8a.5.5 0 0 1 .5-.5Z"/>
+                            <path d="M6.5 11.5c.4-2.2 2.3-3.5 4.5-3.5 1.7 0 3.2.8 4 2.1"/>
+                            <path d="M13 8.5c1.1-.8 2.8-.6 3.8.5.5.6.8 1.5.7 2.5"/>
+                            <path d="m14.5 11.5 5-7"/>
+                            <path d="M9 20h6"/>
+                        </svg>`
+                    : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" class="w-8 h-8" aria-hidden="true">
+                            <ellipse cx="12" cy="8.5" rx="7" ry="3.5"/>
+                            <path d="M5 8.5v7c0 1.93 3.13 3.5 7 3.5s7-1.57 7-3.5v-7"/>
+                            <ellipse cx="12" cy="8.5" rx="2.75" ry="1.25"/>
+                        </svg>`;
+            }
             if (emptyTitle) emptyTitle.textContent = isPoke ? 'Klaar voor een heerlijke bowl?' : 'Klaar om te rollen?';
             if (emptyDesc) {
                 emptyDesc.innerHTML = isPoke
@@ -1198,7 +1729,10 @@
             }
 
             renderSushiTypes();
-            showToast(isPoke ? 'Modus gewisseld naar Pokébowl 🥗' : 'Modus gewisseld naar Sushi 🍣', 'info');
+            if (!silent) {
+                scheduleCloudSave();
+                showToast(isPoke ? 'Modus gewisseld naar Pokébowl' : 'Modus gewisseld naar Sushi', 'info');
+            }
         }
 
         function renderSushiTypes() {
@@ -1239,6 +1773,7 @@
                 activeSelected.add(typeId);
             }
             renderSushiTypes();
+            scheduleCloudSave();
         }
 
         function switchTab(tab) {
@@ -1302,6 +1837,27 @@
             const excludeText = excludeNames.length > 0
                 ? `\nVERMIJD deze reeds bestaande namen/gerechten zodat elk voorstel nieuw is: ${excludeNames.join(', ')}.`
                 : '';
+            const hasLynnChoice = !isPoke && (
+                selectedIngredients.has('Tempura Garnaal') ||
+                selectedIngredients.has('Orange Masago Eitjes (Visseneitjes)')
+            );
+            const hasMilaChoice = !isPoke && (
+                selectedIngredients.has('Verse Zalm') ||
+                selectedIngredients.has('Japanse mayo')
+            );
+            const comboHints = [];
+            if (hasLynnChoice) {
+                comboHints.push(`ELKE sushi waarin Tempura Garnaal OF Orange Masago Eitjes (Visseneitjes) zit, MOET altijd een creatieve naam met "Lynn" erin krijgen (bijv. Lynn's Crispy Roll, Lynn's Special, Lynn's Golden Crunch).`);
+            }
+            if (hasMilaChoice) {
+                comboHints.push(`ELKE sushi waarin Verse Zalm OF Japanse mayo zit, MOET altijd een creatieve naam met "Mila" erin krijgen (bijv. Mila's Creamy Salmon, Mila's Special, Mila's Velvet Roll).`);
+            }
+            if (hasLynnChoice && hasMilaChoice) {
+                comboHints.push(`Als een sushi zowel een Lynn-ingrediënt (Tempura Garnaal of Orange Masago Eitjes) als een Mila-ingrediënt (Verse Zalm of Japanse mayo) bevat, verwerk dan ALLEBEI de namen in de sushinaam (bijv. Lynn & Mila's Special of Lynn & Mila's Crunch Roll).`);
+            }
+            const comboHint = comboHints.length > 0
+                ? `\nVerplichte naamregels:\n- ${comboHints.join('\n- ')}`
+                : '';
 
             if (isPoke) {
                 return `Je bent een creatieve, professionele chef voor "Martine's Sushi" die gespecialiseerd is in luxe Japanse/Hawaïaanse pokébowls.
@@ -1332,7 +1888,7 @@ Elke item heeft exact deze velden:
             return `Je bent een creatieve, professionele Japanse sushi-chef voor "Martine's Sushi".
 Bedenk exact ${count} unieke, culinair kloppende sushi-creaties met ALLEEN deze beschikbare ingrediënten (plus standaard sushirijst, nori, sojasaus, gember en wasabi):
 Beschikbare ingrediënten: ${ingList}
-Gewenste sushi-types om te gebruiken: ${typeList}${excludeText}
+Gewenste sushi-types om te gebruiken: ${typeList}${excludeText}${comboHint}
 
 Belangrijke regels:
 1. Alle smaken en texturen moeten culinair perfect in balans zijn (vet, fris, umami, krokant). Geen vreemde of onlogische combinaties.
@@ -1437,6 +1993,116 @@ Elke item heeft exact deze velden:
             throw lastError || new Error('Kon het AI-antwoord niet verwerken.');
         }
 
+        function applySignatureSpecialNames(newItems, existingNames = []) {
+            if (!Array.isArray(newItems) || newItems.length === 0) return;
+
+            const usedNames = new Set(
+                existingNames.map(n => String(n || '').toLowerCase())
+            );
+
+            const sushiItems = newItems.filter(item => item.mode !== 'pokebowl');
+            if (sushiItems.length === 0) return;
+
+            const hasIng = (item, keyword) =>
+                (item.ingredients || []).some(ing => String(ing).toLowerCase().includes(keyword));
+
+            const stripOwnerPrefix = (name) => {
+                return String(name || '')
+                    .replace(/^(?:lynn\s*&\s*mila|mila\s*&\s*lynn|lynn|mila|chef)'?s?\s+/i, '')
+                    .trim();
+            };
+
+            const makeUniqueName = (candidate, fallbackPool) => {
+                const trimmed = String(candidate || '').trim();
+                if (trimmed && !usedNames.has(trimmed.toLowerCase())) {
+                    usedNames.add(trimmed.toLowerCase());
+                    return trimmed;
+                }
+                const available = fallbackPool.filter(opt => !usedNames.has(opt.toLowerCase()));
+                if (available.length > 0) {
+                    const picked = available[Math.floor(Math.random() * available.length)];
+                    usedNames.add(picked.toLowerCase());
+                    return picked;
+                }
+                let counter = 2;
+                let unique = `${trimmed || fallbackPool[0]} #${counter}`;
+                while (usedNames.has(unique.toLowerCase())) {
+                    counter++;
+                    unique = `${trimmed || fallbackPool[0]} #${counter}`;
+                }
+                usedNames.add(unique.toLowerCase());
+                return unique;
+            };
+
+            const lynnFallbacks = [
+                "Lynn's Special",
+                "Lynn's Crispy Crunch",
+                "Lynn's Golden Roll",
+                "Lynn's Masago Delight",
+                "Lynn's Tempura Dream",
+                "Crispy Lynn Roll"
+            ];
+            const milaFallbacks = [
+                "Mila's Special",
+                "Mila's Creamy Salmon",
+                "Mila's Velvet Roll",
+                "Mila's Zalm Delight",
+                "Mila's Signature Roll",
+                "Creamy Mila Roll"
+            ];
+            const bothFallbacks = [
+                "Lynn & Mila's Special",
+                "Lynn & Mila's Golden Roll",
+                "Lynn & Mila's Crispy Salmon",
+                "Lynn & Mila's Signature Roll",
+                "Lynn & Mila's Dream Roll"
+            ];
+
+            sushiItems.forEach(item => {
+                const hasLynnIng =
+                    hasIng(item, 'tempura garnaal') ||
+                    hasIng(item, 'masago') ||
+                    hasIng(item, 'visseneitjes');
+                const hasMilaIng =
+                    hasIng(item, 'verse zalm') ||
+                    hasIng(item, 'zalm') ||
+                    hasIng(item, 'japanse mayo');
+
+                const currentName = String(item.name || '').trim();
+                const nameLower = currentName.toLowerCase();
+                const hasLynnInName = nameLower.includes('lynn');
+                const hasMilaInName = nameLower.includes('mila');
+
+                if (hasLynnIng && hasMilaIng) {
+                    if (hasLynnInName && hasMilaInName) {
+                        usedNames.add(nameLower);
+                    } else {
+                        const base = stripOwnerPrefix(currentName);
+                        const candidate = base ? `Lynn & Mila's ${base}` : bothFallbacks[0];
+                        item.name = makeUniqueName(candidate, bothFallbacks);
+                    }
+                } else if (hasLynnIng) {
+                    if (hasLynnInName) {
+                        usedNames.add(nameLower);
+                    } else {
+                        const base = stripOwnerPrefix(currentName);
+                        const candidate = base ? `Lynn's ${base}` : lynnFallbacks[0];
+                        item.name = makeUniqueName(candidate, lynnFallbacks);
+                    }
+                } else if (hasMilaIng) {
+                    if (hasMilaInName) {
+                        usedNames.add(nameLower);
+                    } else {
+                        const base = stripOwnerPrefix(currentName);
+                        const candidate = base ? `Mila's ${base}` : milaFallbacks[0];
+                        item.name = makeUniqueName(candidate, milaFallbacks);
+                    }
+                } else if (currentName) {
+                    usedNames.add(nameLower);
+                }
+            });
+        }
+
         async function generateSushiCreations() {
             if (isGenerating) return;
 
@@ -1492,6 +2158,8 @@ Elke item heeft exact deze velden:
                     rotating: false,
                     pinned: false
                 }));
+
+                applySignatureSpecialNames(formattedNew, pinnedItems.map(p => p.name));
 
                 currentCreations = [...pinnedItems, ...formattedNew];
                 renderResults();
@@ -1658,6 +2326,8 @@ Elke item heeft exact deze velden:
                     pinned: false
                 };
 
+                applySignatureSpecialNames([newItem], excludeNames);
+
                 currentCreations[idx] = newItem;
                 renderResults();
                 updateRotateUI();
@@ -1719,6 +2389,11 @@ Elke item heeft exact deze velden:
             `;
         }
 
+        function isPokebowlItem(item) {
+            if (!item) return false;
+            return item.mode === 'pokebowl' || /bowl|fresh/i.test(item.type || '');
+        }
+
         function renderResults() {
             const grid = document.getElementById('results-grid');
             const wrapper = document.getElementById('results-wrapper');
@@ -1735,7 +2410,13 @@ Elke item heeft exact deze velden:
             if (wrapper) wrapper.classList.remove('hidden');
 
             grid.innerHTML = currentCreations.map(item => {
-                const isSaved = savedMenu.some(m => m.name === item.name);
+                const menusWithDish = savedMenus.filter(menu =>
+                    (menu.items || []).some(m => m.name.toLowerCase() === item.name.toLowerCase())
+                );
+                const isSaved = menusWithDish.length > 0;
+                const menuButtonLabel = menusWithDish.length > 1
+                    ? `Op ${menusWithDish.length} menu's`
+                    : (menusWithDish.length === 1 ? `Op ${menusWithDish[0].name}` : 'Op menu');
                 const cardBorder = item.pinned
                     ? 'border-gold-400/70 ring-1 ring-gold-400/30 shadow-gold-500/10'
                     : 'border-white/10 hover:border-white/20';
@@ -1789,13 +2470,13 @@ Elke item heeft exact deze velden:
                                             <i data-lucide="dices" class="w-4 h-4 ${item.rotating ? 'animate-spin' : ''}"></i>
                                         </button>
                                     ` : ''}
-                                    <button type="button" onclick="toggleSaveToMenu('${item.id}')"
+                                    <button type="button" onclick="openMenuPickerForCreation('${item.id}')"
                                         class="p-2 rounded-xl backdrop-blur-md border transition-colors ${
                                             isSaved
                                                 ? 'bg-salmon-500 text-white border-salmon-400 shadow-md shadow-salmon-500/30'
                                                 : 'bg-ink-950/80 hover:bg-ink-800 text-stone-300 hover:text-salmon-400 border-white/15'
                                         }"
-                                        title="${isSaved ? 'Verwijder van Mijn Menu' : 'Bewaar op Mijn Menu'}">
+                                        title="Kies op welk menu je dit gerecht wilt zetten">
                                         <i data-lucide="heart" class="w-4 h-4 ${isSaved ? 'fill-current' : ''}"></i>
                                     </button>
                                 </div>
@@ -1840,25 +2521,34 @@ Elke item heeft exact deze velden:
                         </div>
 
                         <!-- Onderste Actiebalk -->
-                        <div class="px-5 py-3.5 bg-ink-950/50 border-t border-white/5 flex items-center justify-between gap-2">
-                            <button type="button" onclick="togglePinSushi('${item.id}')"
-                                class="flex-1 py-2 px-3 rounded-xl text-xs font-semibold border transition-all flex items-center justify-center gap-1.5 ${
-                                    item.pinned
-                                        ? 'bg-gold-500/20 border-gold-400/60 text-gold-300'
-                                        : 'bg-ink-800/80 hover:bg-ink-700 border-white/10 text-stone-200'
-                                }">
-                                <i data-lucide="${item.pinned ? 'pin-off' : 'pin'}" class="w-3.5 h-3.5"></i>
-                                <span>${item.pinned ? 'Maak los' : 'Zet vast'}</span>
-                            </button>
-                            <button type="button" onclick="toggleSaveToMenu('${item.id}')"
-                                class="flex-1 py-2 px-3 rounded-xl text-xs font-semibold border transition-all flex items-center justify-center gap-1.5 ${
-                                    isSaved
-                                        ? 'bg-salmon-500/20 border-salmon-500/60 text-salmon-300'
-                                        : 'bg-ink-800/80 hover:bg-ink-700 border-white/10 text-stone-200'
-                                }">
-                                <i data-lucide="${isSaved ? 'check' : 'plus'}" class="w-3.5 h-3.5"></i>
-                                <span>${isSaved ? 'Op menu' : 'Op menu'}</span>
-                            </button>
+                        <div class="px-5 py-3.5 bg-ink-950/50 border-t border-white/5 space-y-2">
+                            ${isPokebowlItem(item) ? `
+                                <button type="button" onclick="openPokebowlGuide('creation', '${item.id}')"
+                                    class="w-full py-2 px-3 rounded-xl text-xs font-semibold bg-ink-900/95 hover:bg-ink-800 text-salmon-300 hover:text-washi border rosegold-border hover:border-salmon-400/60 transition-all flex items-center justify-center gap-2 shadow-sm">
+                                    <i data-lucide="book-open-check" class="w-3.5 h-3.5 shrink-0"></i>
+                                    <span>Hoe maak je 'm zoals op de foto?</span>
+                                </button>
+                            ` : ''}
+                            <div class="flex items-center justify-between gap-2">
+                                <button type="button" onclick="togglePinSushi('${item.id}')"
+                                    class="flex-1 py-2 px-3 rounded-xl text-xs font-semibold border transition-all flex items-center justify-center gap-1.5 ${
+                                        item.pinned
+                                            ? 'bg-gold-500/20 border-gold-400/60 text-gold-300'
+                                            : 'bg-ink-800/80 hover:bg-ink-700 border-white/10 text-stone-200'
+                                    }">
+                                    <i data-lucide="${item.pinned ? 'pin-off' : 'pin'}" class="w-3.5 h-3.5"></i>
+                                    <span>${item.pinned ? 'Maak los' : 'Zet vast'}</span>
+                                </button>
+                                <button type="button" onclick="openMenuPickerForCreation('${item.id}')"
+                                    class="flex-1 py-2 px-3 rounded-xl text-xs font-semibold border transition-all flex items-center justify-center gap-1.5 min-w-0 ${
+                                        isSaved
+                                            ? 'bg-salmon-500/20 border-salmon-500/60 text-salmon-300'
+                                            : 'bg-ink-800/80 hover:bg-ink-700 border-white/10 text-stone-200'
+                                    }">
+                                    <i data-lucide="${isSaved ? 'check' : 'plus'}" class="w-3.5 h-3.5 shrink-0"></i>
+                                    <span class="truncate">${escapeHtml(menuButtonLabel)}</span>
+                                </button>
+                            </div>
                         </div>
                     </article>
                 `;
@@ -1909,7 +2599,7 @@ Elke item heeft exact deze velden:
 
             const usedUrls = new Set([
                 ...currentCreations.map(c => c.imageUrl).filter(Boolean),
-                ...savedMenu.map(m => m.imageUrl).filter(Boolean)
+                ...savedMenus.flatMap(menu => menu.items || []).map(m => m.imageUrl).filter(Boolean)
             ]);
 
             const unused = pool.filter(url => !usedUrls.has(url));
@@ -2114,11 +2804,17 @@ Elke item heeft exact deze velden:
         }
 
         function syncImageToSavedMenu(item) {
-            const saved = savedMenu.find(m => m.name === item.name);
-            if (saved) {
-                saved.imageUrl = item.imageUrl;
-                saved.imageSvg = item.imageSvg;
-                saved.imageLoading = false;
+            let updatedAnyMenu = false;
+            savedMenus.forEach(menu => {
+                const saved = (menu.items || []).find(m => m.name === item.name);
+                if (saved) {
+                    saved.imageUrl = item.imageUrl;
+                    saved.imageSvg = item.imageSvg;
+                    saved.imageLoading = false;
+                    updatedAnyMenu = true;
+                }
+            });
+            if (updatedAnyMenu) {
                 saveMenuToStorage();
                 renderSavedMenu();
             }
@@ -2132,24 +2828,227 @@ Elke item heeft exact deze velden:
         }
 
         // ==========================================
-        // 7. MIJN SUSHI MENU, GESCHIEDENIS & INGREDIËNTEN LIJSTJE
+        // 7. MIJN SUSHI MENU (MEERDERE MENU'S), GESCHIEDENIS & INGREDIËNTEN LIJSTJE
         // ==========================================
-        function loadMenuFromStorage() {
+        function loadMenusFromStorage() {
             try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                const parsed = raw ? JSON.parse(raw) : [];
-                return Array.isArray(parsed) ? parsed : [];
+                const rawV2 = localStorage.getItem(MENUS_STORAGE_KEY);
+                if (rawV2) {
+                    const parsed = JSON.parse(rawV2);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        return parsed.map((m, idx) => ({
+                            id: String(m.id || `menu_${idx + 1}`),
+                            name: String(m.name || `Menu ${idx + 1}`).trim() || `Menu ${idx + 1}`,
+                            items: Array.isArray(m.items) ? m.items : []
+                        }));
+                    }
+                }
+                // Migreer eventueel bestaand enkel menu uit v1
+                const rawV1 = localStorage.getItem(STORAGE_KEY);
+                const legacyItems = rawV1 ? JSON.parse(rawV1) : [];
+                return [{
+                    id: 'menu_default',
+                    name: 'Avondmenu',
+                    items: Array.isArray(legacyItems) ? legacyItems : []
+                }];
             } catch (_) {
-                return [];
+                return [{ id: 'menu_default', name: 'Avondmenu', items: [] }];
             }
+        }
+
+        function loadActiveMenuId() {
+            try {
+                const savedId = localStorage.getItem(ACTIVE_MENU_STORAGE_KEY);
+                if (savedId && savedMenus.some(m => m.id === savedId)) {
+                    return savedId;
+                }
+            } catch (_) {
+                // Negeer
+            }
+            return savedMenus[0]?.id || 'menu_default';
+        }
+
+        function getActiveMenu() {
+            let found = savedMenus.find(m => m.id === activeMenuId);
+            if (!found) {
+                if (savedMenus.length === 0) {
+                    savedMenus = [{ id: 'menu_default', name: 'Avondmenu', items: [] }];
+                }
+                found = savedMenus[0];
+                activeMenuId = found.id;
+            }
+            if (!Array.isArray(found.items)) {
+                found.items = [];
+            }
+            return found;
         }
 
         function saveMenuToStorage() {
             try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(savedMenu));
+                localStorage.setItem(MENUS_STORAGE_KEY, JSON.stringify(savedMenus));
+                localStorage.setItem(ACTIVE_MENU_STORAGE_KEY, activeMenuId);
             } catch (_) {
                 // Negeer opslagfouten
             }
+            scheduleCloudSave();
+        }
+
+        function renderMenuSelector() {
+            const tabsEl = document.getElementById('menu-selector-tabs');
+            const activeTitleEl = document.getElementById('active-menu-title');
+            const deleteBtn = document.getElementById('delete-menu-btn');
+            const activeMenu = getActiveMenu();
+
+            if (activeTitleEl) {
+                activeTitleEl.textContent = activeMenu.name;
+            }
+            if (deleteBtn) {
+                deleteBtn.classList.toggle('hidden', savedMenus.length <= 1);
+            }
+            if (!tabsEl) return;
+
+            tabsEl.innerHTML = savedMenus.map(menu => {
+                const isActive = menu.id === activeMenu.id;
+                const safeId = menu.id.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                const count = (menu.items || []).length;
+                return `
+                    <button type="button" onclick="selectMenu('${safeId}')"
+                        class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all flex items-center gap-2 ${
+                            isActive
+                                ? 'bg-salmon-500/20 border-salmon-400 text-washi shadow-sm shadow-salmon-500/15'
+                                : 'bg-ink-900/90 border-white/10 text-stone-400 hover:text-stone-200 hover:border-white/25'
+                        }">
+                        <span class="truncate max-w-[160px]">${escapeHtml(menu.name)}</span>
+                        <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+                            isActive
+                                ? 'bg-salmon-400/25 text-salmon-300'
+                                : 'bg-ink-950 text-stone-400'
+                        }">${count}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectMenu(menuId) {
+            const target = savedMenus.find(m => m.id === menuId);
+            if (!target) return;
+            activeMenuId = target.id;
+            savedMenu = target.items;
+            saveMenuToStorage();
+            toggleRenameMenuForm(false);
+            updateCounts();
+            renderResults();
+            renderSavedMenu();
+            renderMenuHistory();
+            ensureMenuPhotos();
+        }
+
+        function toggleNewMenuForm(forceState) {
+            const form = document.getElementById('new-menu-form');
+            const input = document.getElementById('new-menu-name-input');
+            if (!form) return;
+            const shouldShow = typeof forceState === 'boolean' ? forceState : form.classList.contains('hidden');
+            form.classList.toggle('hidden', !shouldShow);
+            if (shouldShow && input) {
+                input.value = '';
+                input.focus();
+            }
+        }
+
+        function createNewMenu() {
+            const input = document.getElementById('new-menu-name-input');
+            if (!input) return;
+            const name = input.value.trim();
+            if (!name) {
+                showToast('Vul eerst een naam in voor je nieuwe menu.', 'error');
+                input.focus();
+                return;
+            }
+            const exists = savedMenus.some(m => m.name.toLowerCase() === name.toLowerCase());
+            if (exists) {
+                showToast(`Er bestaat al een menu met de naam "${name}".`, 'info');
+                input.focus();
+                return;
+            }
+
+            const newMenu = {
+                id: `menu_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                name,
+                items: []
+            };
+            savedMenus.push(newMenu);
+            activeMenuId = newMenu.id;
+            savedMenu = newMenu.items;
+            saveMenuToStorage();
+            toggleNewMenuForm(false);
+            toggleRenameMenuForm(false);
+            updateCounts();
+            renderResults();
+            renderSavedMenu();
+            renderMenuHistory();
+            showToast(`Nieuw menu "${name}" aangemaakt!`, 'success');
+        }
+
+        function toggleRenameMenuForm(forceShow) {
+            const form = document.getElementById('rename-menu-form');
+            const display = document.getElementById('active-menu-display');
+            const controls = document.getElementById('active-menu-controls');
+            const input = document.getElementById('rename-menu-name-input');
+            if (!form || !display || !controls) return;
+
+            const show = Boolean(forceShow);
+            form.classList.toggle('hidden', !show);
+            display.classList.toggle('hidden', show);
+            controls.classList.toggle('hidden', show);
+
+            if (show && input) {
+                input.value = getActiveMenu().name;
+                input.focus();
+                input.select();
+            }
+        }
+
+        function saveRenamedMenu() {
+            const input = document.getElementById('rename-menu-name-input');
+            if (!input) return;
+            const newName = input.value.trim();
+            if (!newName) {
+                showToast('De menunaam mag niet leeg zijn.', 'error');
+                input.focus();
+                return;
+            }
+            const activeMenu = getActiveMenu();
+            const duplicate = savedMenus.some(m => m.id !== activeMenu.id && m.name.toLowerCase() === newName.toLowerCase());
+            if (duplicate) {
+                showToast(`Er bestaat al een menu met de naam "${newName}".`, 'info');
+                input.focus();
+                return;
+            }
+
+            activeMenu.name = newName;
+            saveMenuToStorage();
+            toggleRenameMenuForm(false);
+            renderMenuSelector();
+            showToast(`Menu hernoemd naar "${newName}"!`, 'success');
+        }
+
+        function deleteActiveMenu() {
+            if (savedMenus.length <= 1) {
+                showToast('Je moet minimaal één menu behouden.', 'info');
+                return;
+            }
+            const activeMenu = getActiveMenu();
+            const removedName = activeMenu.name;
+            savedMenus = savedMenus.filter(m => m.id !== activeMenu.id);
+            activeMenuId = savedMenus[0].id;
+            savedMenu = savedMenus[0].items;
+            saveMenuToStorage();
+            toggleRenameMenuForm(false);
+            updateCounts();
+            renderResults();
+            renderSavedMenu();
+            renderMenuHistory();
+            showToast(`Menu "${removedName}" verwijderd.`, 'info');
         }
 
         function loadHistoryFromStorage() {
@@ -2168,6 +3067,7 @@ Elke item heeft exact deze velden:
             } catch (_) {
                 // Negeer opslagfouten
             }
+            scheduleCloudSave();
         }
 
         function addToMenuHistory(entry, persist = true) {
@@ -2292,7 +3192,13 @@ Elke item heeft exact deze velden:
 
             listEl.innerHTML = menuHistory.map(item => {
                 const safeName = item.name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-                const isOnCurrentMenu = savedMenu.some(m => m.name.toLowerCase() === item.name.toLowerCase());
+                const menusWithDish = savedMenus.filter(menu =>
+                    (menu.items || []).some(m => m.name.toLowerCase() === item.name.toLowerCase())
+                );
+                const isOnAnyMenu = menusWithDish.length > 0;
+                const histBtnLabel = menusWithDish.length > 1
+                    ? `Op ${menusWithDish.length} menu's (wijzig)`
+                    : (menusWithDish.length === 1 ? `Op ${menusWithDish[0].name} (wijzig)` : 'Zet op een menu');
                 const displaySvg = item.imageSvg || buildFallbackSushiSvg(item);
                 const mediaHtml = item.imageUrl
                     ? `<img src="${item.imageUrl}" alt="${escapeHtml(item.name)}" class="w-full h-40 object-cover">`
@@ -2336,15 +3242,22 @@ Elke item heeft exact deze velden:
                             </div>
                         </div>
 
-                        <div class="px-4 py-3 bg-ink-950/50 border-t border-white/5">
-                            <button type="button" onclick="addFromHistoryToMenu('${safeName}')"
+                        <div class="px-4 py-3 bg-ink-950/50 border-t border-white/5 space-y-2">
+                            ${isPokebowlItem(item) ? `
+                                <button type="button" onclick="openPokebowlGuide('history', '${safeName}')"
+                                    class="w-full py-2 px-3 rounded-xl text-xs font-semibold bg-ink-900/95 hover:bg-ink-800 text-salmon-300 hover:text-washi border rosegold-border hover:border-salmon-400/60 transition-all flex items-center justify-center gap-1.5">
+                                    <i data-lucide="book-open-check" class="w-3.5 h-3.5 shrink-0"></i>
+                                    <span>Hoe maak je 'm zoals op de foto?</span>
+                                </button>
+                            ` : ''}
+                            <button type="button" onclick="openMenuPickerForHistory('${safeName}')"
                                 class="w-full py-2 px-3 rounded-xl text-xs font-semibold border transition-all flex items-center justify-center gap-1.5 ${
-                                    isOnCurrentMenu
+                                    isOnAnyMenu
                                         ? 'bg-salmon-500/20 border-salmon-500/50 text-salmon-300'
                                         : 'bg-ink-800/90 hover:bg-ink-700 border-white/10 text-washi'
                                 }">
-                                <i data-lucide="${isOnCurrentMenu ? 'check' : 'plus'}" class="w-3.5 h-3.5"></i>
-                                <span>${isOnCurrentMenu ? 'Staat al op huidig menu' : 'Zet weer op huidig menu'}</span>
+                                <i data-lucide="${isOnAnyMenu ? 'check' : 'plus'}" class="w-3.5 h-3.5 shrink-0"></i>
+                                <span class="truncate">${escapeHtml(histBtnLabel)}</span>
                             </button>
                         </div>
                     </div>
@@ -2354,43 +3267,160 @@ Elke item heeft exact deze velden:
             lucide.createIcons();
         }
 
-        function addFromHistoryToMenu(name) {
+        function openMenuPickerForCreation(id) {
+            const item = currentCreations.find(c => c.id === id);
+            if (!item) return;
+            openMenuPickerModal(item);
+        }
+
+        function openMenuPickerForHistory(name) {
             const histItem = menuHistory.find(h => h.name === name);
             if (!histItem) return;
+            openMenuPickerModal(histItem);
+        }
 
-            const alreadyOnMenu = savedMenu.some(m => m.name.toLowerCase() === histItem.name.toLowerCase());
-            if (alreadyOnMenu) {
-                showToast(`"${histItem.name}" staat al op je huidige menu.`, 'info');
-                return;
+        function openMenuPickerModal(dish) {
+            menuPickerDish = dish;
+            const modal = document.getElementById('menu-picker-modal');
+            const nameEl = document.getElementById('menu-picker-dish-name');
+            const newInput = document.getElementById('menu-picker-new-input');
+            if (!modal) return;
+
+            if (nameEl) nameEl.textContent = dish.name || 'Gerecht';
+            if (newInput) newInput.value = '';
+            renderMenuPickerList();
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeMenuPickerModal() {
+            const modal = document.getElementById('menu-picker-modal');
+            if (modal) modal.classList.add('hidden');
+            menuPickerDish = null;
+        }
+
+        function renderMenuPickerList() {
+            const listEl = document.getElementById('menu-picker-list');
+            if (!listEl || !menuPickerDish) return;
+
+            listEl.innerHTML = savedMenus.map(menu => {
+                const items = menu.items || [];
+                const isInMenu = items.some(m => m.name.toLowerCase() === menuPickerDish.name.toLowerCase());
+                const safeId = menu.id.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                return `
+                    <button type="button" onclick="toggleDishInSpecificMenu('${safeId}')"
+                        class="w-full p-3 rounded-xl border text-left transition-all flex items-center justify-between gap-3 ${
+                            isInMenu
+                                ? 'bg-salmon-500/15 border-salmon-400/70 text-washi shadow-sm shadow-salmon-500/10'
+                                : 'bg-ink-950/75 hover:bg-ink-900 border-white/10 hover:border-salmon-400/40 text-stone-200'
+                        }">
+                        <span class="flex items-center gap-3 min-w-0">
+                            <span class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-colors ${
+                                isInMenu
+                                    ? 'bg-salmon-500 border-salmon-400 text-white'
+                                    : 'bg-ink-900 border-white/25 text-transparent'
+                            }">
+                                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                            </span>
+                            <span class="min-w-0">
+                                <span class="block text-sm font-semibold truncate">${escapeHtml(menu.name)}</span>
+                                <span class="block text-[11px] text-stone-400">${items.length} ${items.length === 1 ? 'gerecht' : 'gerechten'}</span>
+                            </span>
+                        </span>
+                        <span class="text-[11px] font-semibold shrink-0 ${isInMenu ? 'text-salmon-300' : 'text-stone-400'}">
+                            ${isInMenu ? 'Toegevoegd' : '+ Toevoegen'}
+                        </span>
+                    </button>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function toggleDishInSpecificMenu(menuId) {
+            if (!menuPickerDish) return;
+            const targetMenu = savedMenus.find(m => m.id === menuId);
+            if (!targetMenu) return;
+            if (!Array.isArray(targetMenu.items)) targetMenu.items = [];
+
+            const existingIndex = targetMenu.items.findIndex(
+                m => m.name.toLowerCase() === menuPickerDish.name.toLowerCase()
+            );
+
+            if (existingIndex !== -1) {
+                targetMenu.items.splice(existingIndex, 1);
+                showToast(`"${menuPickerDish.name}" verwijderd van "${targetMenu.name}".`, 'info');
+            } else {
+                const menuEntry = {
+                    id: menuPickerDish.id || `menu_${Date.now()}`,
+                    mode: menuPickerDish.mode || creationMode,
+                    name: menuPickerDish.name,
+                    type: menuPickerDish.type || 'Special',
+                    difficulty: normalizeDifficulty(menuPickerDish.difficulty, menuPickerDish.type, menuPickerDish.ingredients),
+                    description: menuPickerDish.description || '',
+                    ingredients: Array.isArray(menuPickerDish.ingredients) ? [...menuPickerDish.ingredients] : [],
+                    flavor_profile: menuPickerDish.flavor_profile || '',
+                    chef_tip: menuPickerDish.chef_tip || '',
+                    image_prompt: menuPickerDish.image_prompt || '',
+                    imageUrl: menuPickerDish.imageUrl || null,
+                    imageSvg: menuPickerDish.imageSvg || null,
+                    imageLoading: false
+                };
+                targetMenu.items.push(menuEntry);
+                addToMenuHistory(menuEntry, true);
+                showToast(`"${menuPickerDish.name}" toegevoegd aan "${targetMenu.name}"!`, 'success');
+                if (!menuEntry.imageUrl && !menuEntry.imageSvg && targetMenu.id === activeMenuId) {
+                    enqueueMenuPhoto(menuEntry.name);
+                }
             }
 
-            const menuEntry = {
-                id: histItem.id || `menu_${Date.now()}`,
-                mode: histItem.mode || 'sushi',
-                name: histItem.name,
-                type: histItem.type,
-                difficulty: normalizeDifficulty(histItem.difficulty, histItem.type, histItem.ingredients),
-                description: histItem.description,
-                ingredients: histItem.ingredients || [],
-                flavor_profile: histItem.flavor_profile,
-                chef_tip: histItem.chef_tip,
-                image_prompt: histItem.image_prompt || '',
-                imageUrl: histItem.imageUrl || null,
-                imageSvg: histItem.imageSvg || null,
-                imageLoading: false
-            };
-
-            savedMenu.push(menuEntry);
-            addToMenuHistory(menuEntry, true);
+            savedMenu = getActiveMenu().items;
             saveMenuToStorage();
             updateCounts();
+            renderMenuPickerList();
             renderResults();
             renderSavedMenu();
             renderMenuHistory();
-            if (!menuEntry.imageUrl && !menuEntry.imageSvg) {
-                enqueueMenuPhoto(menuEntry.name);
+        }
+
+        function createMenuFromPicker() {
+            if (!menuPickerDish) return;
+            const input = document.getElementById('menu-picker-new-input');
+            if (!input) return;
+            const name = input.value.trim();
+            if (!name) {
+                showToast('Vul eerst een naam in voor je nieuwe menu.', 'error');
+                input.focus();
+                return;
             }
-            showToast(`"${histItem.name}" weer op je huidige menu gezet!`, 'success');
+
+            const existing = savedMenus.find(m => m.name.toLowerCase() === name.toLowerCase());
+            if (existing) {
+                // Als het menu al bestaat, zet het gerecht daar direct op
+                const alreadyIn = (existing.items || []).some(
+                    m => m.name.toLowerCase() === menuPickerDish.name.toLowerCase()
+                );
+                if (!alreadyIn) {
+                    toggleDishInSpecificMenu(existing.id);
+                } else {
+                    showToast(`"${menuPickerDish.name}" staat al op "${existing.name}".`, 'info');
+                }
+                input.value = '';
+                return;
+            }
+
+            const newMenu = {
+                id: `menu_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                name,
+                items: []
+            };
+            savedMenus.push(newMenu);
+            input.value = '';
+            toggleDishInSpecificMenu(newMenu.id);
+        }
+
+        function addFromHistoryToMenu(name) {
+            openMenuPickerForHistory(name);
         }
 
         function removeFromHistory(name) {
@@ -2411,42 +3441,7 @@ Elke item heeft exact deze velden:
         }
 
         function toggleSaveToMenu(id) {
-            const item = currentCreations.find(c => c.id === id);
-            if (!item) return;
-
-            const existingIndex = savedMenu.findIndex(m => m.name === item.name);
-            if (existingIndex !== -1) {
-                savedMenu.splice(existingIndex, 1);
-                showToast(`"${item.name}" verwijderd van Mijn Menu.`, 'info');
-            } else {
-                const menuEntry = {
-                    id: item.id,
-                    mode: item.mode || creationMode,
-                    name: item.name,
-                    type: item.type,
-                    difficulty: normalizeDifficulty(item.difficulty, item.type, item.ingredients),
-                    description: item.description,
-                    ingredients: item.ingredients || [],
-                    flavor_profile: item.flavor_profile,
-                    chef_tip: item.chef_tip,
-                    image_prompt: item.image_prompt || '',
-                    imageUrl: item.imageUrl || null,
-                    imageSvg: item.imageSvg || null,
-                    imageLoading: false
-                };
-                savedMenu.push(menuEntry);
-                addToMenuHistory(menuEntry, true);
-                showToast(`"${item.name}" toegevoegd aan Martine's Sushi Menu!`, 'success');
-                if (!menuEntry.imageUrl && !menuEntry.imageSvg) {
-                    enqueueMenuPhoto(menuEntry.name);
-                }
-            }
-
-            saveMenuToStorage();
-            updateCounts();
-            renderResults();
-            renderSavedMenu();
-            renderMenuHistory();
+            openMenuPickerForCreation(id);
         }
 
         function enqueueMenuPhoto(dishName) {
@@ -2519,24 +3514,28 @@ Elke item heeft exact deze velden:
         }
 
         function removeFromMenu(name) {
-            savedMenu = savedMenu.filter(m => m.name !== name);
+            const activeMenu = getActiveMenu();
+            activeMenu.items = activeMenu.items.filter(m => m.name !== name);
+            savedMenu = activeMenu.items;
             saveMenuToStorage();
             updateCounts();
             renderResults();
             renderSavedMenu();
             renderMenuHistory();
-            showToast(`"${name}" verwijderd van het menu.`, 'info');
+            showToast(`"${name}" verwijderd van "${activeMenu.name}".`, 'info');
         }
 
         function clearMenu() {
+            const activeMenu = getActiveMenu();
             if (savedMenu.length === 0) return;
-            savedMenu = [];
+            activeMenu.items = [];
+            savedMenu = activeMenu.items;
             saveMenuToStorage();
             updateCounts();
             renderResults();
             renderSavedMenu();
             renderMenuHistory();
-            showToast('Menukaart geleegd.', 'info');
+            showToast(`"${activeMenu.name}" geleegd.`, 'info');
         }
 
         function renderSavedMenu() {
@@ -2546,12 +3545,15 @@ Elke item heeft exact deze velden:
             const shoppingSection = document.getElementById('shopping-list-section');
             if (!listEl || !emptyEl) return;
 
+            renderMenuSelector();
+
             if (savedMenu.length === 0) {
                 emptyEl.classList.remove('hidden');
                 listEl.classList.add('hidden');
                 listEl.innerHTML = '';
                 if (actionsEl) actionsEl.classList.add('hidden');
                 if (shoppingSection) shoppingSection.classList.add('hidden');
+                lucide.createIcons();
                 return;
             }
 
@@ -2604,6 +3606,15 @@ Elke item heeft exact deze velden:
                                 </div>
                             </div>
                         </div>
+                        ${isPokebowlItem(item) ? `
+                            <div class="px-4 py-3 bg-ink-950/50 border-t border-white/5">
+                                <button type="button" onclick="openPokebowlGuide('menu', '${safeName}')"
+                                    class="w-full py-2 px-3 rounded-xl text-xs font-semibold bg-ink-900/95 hover:bg-ink-800 text-salmon-300 hover:text-washi border rosegold-border hover:border-salmon-400/60 transition-all flex items-center justify-center gap-1.5">
+                                    <i data-lucide="book-open-check" class="w-3.5 h-3.5 shrink-0"></i>
+                                    <span>Hoe maak je 'm zoals op de foto?</span>
+                                </button>
+                            </div>
+                        ` : ''}
                     </div>
                 `;
             }).join('');
@@ -2720,8 +3731,9 @@ Elke item heeft exact deze velden:
             const items = getShoppingListData();
             if (items.length === 0) return;
 
+            const activeMenu = getActiveMenu();
             const lines = [
-                `INGREDIËNTEN LIJSTJE — MARTINE'S SUSHI`,
+                `INGREDIËNTEN LIJSTJE — ${activeMenu.name.toUpperCase()}`,
                 '----------------------------------------',
                 ...items.map(item => {
                     const extra = item.count > 1 ? ` (×${item.count})` : (item.isBasis ? ' (basis)' : '');
@@ -2734,14 +3746,15 @@ Elke item heeft exact deze velden:
 
         function copyMenuToClipboard() {
             if (savedMenu.length === 0) return;
+            const activeMenu = getActiveMenu();
             const lines = [
-                `MARTINE'S SUSHI MENU`,
+                `MARTINE'S SUSHI — ${activeMenu.name.toUpperCase()}`,
                 '====================',
                 ...savedMenu.map((d, idx) =>
                     `${idx + 1}. ${d.name} [${d.type} • ${normalizeDifficulty(d.difficulty, d.type, d.ingredients)}]\n   ${d.description}\n   Ingrediënten: ${(d.ingredients || []).join(', ')}`
                 )
             ];
-            copyTextFallback(lines.join('\n\n'), "Martine's Sushi Menu gekopieerd naar klembord!");
+            copyTextFallback(lines.join('\n\n'), `"${activeMenu.name}" gekopieerd naar klembord!`);
         }
 
         // ==========================================
@@ -2771,6 +3784,7 @@ Elke item heeft exact deze velden:
             } catch (_) {
                 // Negeer opslagfouten
             }
+            scheduleCloudSave();
         }
 
         function loadToGoIngredientsFromStorage() {
@@ -2789,6 +3803,7 @@ Elke item heeft exact deze velden:
             } catch (_) {
                 // Negeer opslagfouten
             }
+            scheduleCloudSave();
         }
 
         function getAllToGoIngredientCategories() {
@@ -2883,8 +3898,8 @@ Elke item heeft exact deze velden:
                 return `
                     <div>
                         <div class="flex items-center justify-between mb-2.5">
-                            <h4 class="text-xs font-semibold uppercase tracking-wider text-stone-300 flex items-center gap-1.5">
-                                <span>${cat.icon}</span>
+                            <h4 class="text-xs font-semibold uppercase tracking-wider text-stone-300 flex items-center gap-2">
+                                ${getCategoryIcon(cat.id)}
                                 <span>${escapeHtml(cat.title)}</span>
                             </h4>
                             <span class="text-[11px] font-medium text-stone-400">
@@ -2992,7 +4007,7 @@ Elke item heeft exact deze velden:
         }
 
         // ==========================================
-        // 9. INSTELLINGEN & MOBIELE APP-ICOON (PWA)
+        // 9. INSTELLINGEN (API-SLEUTEL) & MOBIELE APP (PWA)
         // ==========================================
         function openSettingsModal() {
             const modal = document.getElementById('settings-modal');
@@ -3005,6 +4020,8 @@ Elke item heeft exact deze velden:
                     input.value = '';
                 }
                 input.type = 'password';
+                const eyeIcon = document.getElementById('api-key-eye-icon');
+                if (eyeIcon) eyeIcon.setAttribute('data-lucide', 'eye');
             }
             updateApiKeyStatusBadge();
             modal.classList.remove('hidden');
@@ -3018,12 +4035,12 @@ Elke item heeft exact deze velden:
 
         function toggleApiKeyVisibility() {
             const input = document.getElementById('api-key-input');
-            const icon = document.getElementById('api-key-eye-icon');
+            const eyeIcon = document.getElementById('api-key-eye-icon');
             if (!input) return;
             const show = input.type === 'password';
             input.type = show ? 'text' : 'password';
-            if (icon) {
-                icon.setAttribute('data-lucide', show ? 'eye-off' : 'eye');
+            if (eyeIcon) {
+                eyeIcon.setAttribute('data-lucide', show ? 'eye-off' : 'eye');
                 lucide.createIcons();
             }
         }
@@ -3031,20 +4048,19 @@ Elke item heeft exact deze velden:
         function saveApiKey() {
             const input = document.getElementById('api-key-input');
             if (!input) return;
-            const val = input.value.trim();
-            try {
-                if (val) {
-                    localStorage.setItem(API_KEY_STORAGE_KEY, val);
-                    showToast('API-sleutel veilig opgeslagen op dit apparaat!', 'success');
-                } else {
-                    localStorage.removeItem(API_KEY_STORAGE_KEY);
-                    showToast('API-sleutel gewist.', 'info');
-                }
-            } catch (_) {
-                showToast('Kon de sleutel niet opslaan in deze browser.', 'error');
+            const key = input.value.trim();
+            if (!key) {
+                clearApiKey();
+                return;
             }
-            updateApiKeyStatusBadge();
-            closeSettingsModal();
+            try {
+                localStorage.setItem(API_KEY_STORAGE_KEY, key);
+                updateApiKeyStatusBadge();
+                showToast('Gemini API-sleutel opgeslagen op dit apparaat!', 'success');
+                closeSettingsModal();
+            } catch (_) {
+                showToast('Kon de sleutel niet opslaan in deze browsermodus.', 'error');
+            }
         }
 
         function clearApiKey() {
@@ -3053,27 +4069,30 @@ Elke item heeft exact deze velden:
             try {
                 localStorage.removeItem(API_KEY_STORAGE_KEY);
             } catch (_) {
-                // Negeer
+                // Negeer opslagfouten
             }
             updateApiKeyStatusBadge();
             showToast('Opgeslagen API-sleutel gewist.', 'info');
         }
 
         function updateApiKeyStatusBadge() {
-            const badge = document.getElementById('api-key-status-badge');
-            const dot = document.getElementById('settings-key-dot');
-            let hasSaved = false;
+            let savedKey = '';
             try {
-                hasSaved = Boolean((localStorage.getItem(API_KEY_STORAGE_KEY) || '').trim());
+                savedKey = (localStorage.getItem(API_KEY_STORAGE_KEY) || '').trim();
             } catch (_) {
-                hasSaved = false;
+                savedKey = '';
             }
+            const hasCustomKey = Boolean(savedKey);
+            const dot = document.getElementById('settings-key-dot');
+            const badge = document.getElementById('api-key-status-badge');
 
-            if (dot) dot.classList.toggle('hidden', !hasSaved);
+            if (dot) {
+                dot.classList.toggle('hidden', !hasCustomKey);
+            }
             if (badge) {
-                if (hasSaved) {
+                if (hasCustomKey) {
                     badge.textContent = 'Eigen sleutel actief';
-                    badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35';
+                    badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
                 } else {
                     badge.textContent = 'Standaard modus';
                     badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-ink-800 text-stone-400 border border-white/10';
@@ -3082,18 +4101,16 @@ Elke item heeft exact deze velden:
         }
 
         function initMobileAppIconAndManifest() {
-            const logoSvg = document.getElementById('brand-logo-svg');
-            if (!logoSvg) return;
-
             try {
-                const svgClone = logoSvg.cloneNode(true);
-                svgClone.setAttribute('width', '512');
-                svgClone.setAttribute('height', '512');
-                const serialized = new XMLSerializer().serializeToString(svgClone);
-                const svgDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(serialized);
+                const svgEl = document.getElementById('brand-logo-svg');
+                if (!svgEl) return;
 
-                const faviconLink = document.getElementById('app-favicon');
-                if (faviconLink) faviconLink.href = svgDataUrl;
+                const serializer = new XMLSerializer();
+                const svgString = serializer.serializeToString(svgEl);
+                const svgDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgString);
+
+                const favicon = document.getElementById('app-favicon');
+                if (favicon) favicon.href = svgDataUrl;
 
                 const img = new Image();
                 img.onload = () => {
@@ -3102,41 +4119,520 @@ Elke item heeft exact deze velden:
                         canvas.width = 512;
                         canvas.height = 512;
                         const ctx = canvas.getContext('2d');
+                        if (!ctx) return;
+
                         ctx.fillStyle = '#121214';
                         ctx.fillRect(0, 0, 512, 512);
                         ctx.drawImage(img, 24, 24, 464, 464);
 
                         const pngUrl = canvas.toDataURL('image/png');
-                        const touchLink = document.getElementById('apple-touch-icon');
-                        if (touchLink) touchLink.href = pngUrl;
+                        const appleIcon = document.getElementById('apple-touch-icon');
+                        if (appleIcon) appleIcon.href = pngUrl;
 
                         const manifestData = {
                             name: "Martine's Sushi",
                             short_name: "Martine's Sushi",
-                            description: 'Luxe huisgemaakte sushi & pokébowl creator',
-                            start_url: '.',
-                            display: 'standalone',
-                            background_color: '#121214',
-                            theme_color: '#121214',
+                            description: "Martine's Sushi & pokébowl app",
+                            start_url: ".",
+                            display: "standalone",
+                            background_color: "#121214",
+                            theme_color: "#121214",
                             icons: [
-                                { src: pngUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+                                { src: pngUrl, sizes: "512x512", type: "image/png", purpose: "any maskable" }
                             ]
                         };
-                        const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/manifest+json' });
-                        const manifestLink = document.getElementById('app-manifest');
-                        if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
+                        const blob = new Blob([JSON.stringify(manifestData)], { type: 'application/manifest+json' });
+                        const manifestEl = document.getElementById('app-manifest');
+                        if (manifestEl) manifestEl.href = URL.createObjectURL(blob);
                     } catch (_) {
-                        // Negeer als canvas export niet lukt
+                        // Negeer canvas fouten
                     }
                 };
                 img.src = svgDataUrl;
             } catch (_) {
-                // Negeer eventuele fouten
+                // Negeer PWA icoon fouten
             }
         }
 
         // ==========================================
-        // 10. TOAST NOTIFICATIES
+        // 10. GOOGLE ACCOUNT & CLOUD OPSLAG KOPPELING
+        // ==========================================
+        function sanitizeDishForCloud(dish) {
+            const cleanUrl = (typeof dish.imageUrl === 'string' && !dish.imageUrl.startsWith('data:'))
+                ? dish.imageUrl
+                : null;
+            return {
+                id: String(dish.id || ''),
+                mode: dish.mode === 'pokebowl' ? 'pokebowl' : 'sushi',
+                name: String(dish.name || ''),
+                type: String(dish.type || 'Special'),
+                difficulty: normalizeDifficulty(dish.difficulty, dish.type, dish.ingredients),
+                description: String(dish.description || ''),
+                ingredients: Array.isArray(dish.ingredients) ? dish.ingredients.map(String) : [],
+                flavor_profile: String(dish.flavor_profile || ''),
+                chef_tip: String(dish.chef_tip || ''),
+                image_prompt: String(dish.image_prompt || ''),
+                imageUrl: cleanUrl,
+                firstAddedAt: dish.firstAddedAt || null,
+                lastAddedAt: dish.lastAddedAt || null,
+                timesAdded: Number(dish.timesAdded || 1)
+            };
+        }
+
+        window.collectAppStateForCloud = function collectAppStateForCloud() {
+            return {
+                creationMode,
+                selectedIngredients: Array.from(selectedIngredients),
+                customIngredients: [...customIngredients],
+                selectedTypesByMode: {
+                    sushi: Array.from(selectedTypesByMode.sushi),
+                    pokebowl: Array.from(selectedTypesByMode.pokebowl)
+                },
+                desiredCount,
+                autoGeneratePhotos,
+                savedMenus: savedMenus.map(menu => ({
+                    id: String(menu.id),
+                    name: String(menu.name),
+                    items: (menu.items || []).map(sanitizeDishForCloud)
+                })),
+                activeMenuId,
+                menuHistory: menuHistory.slice(0, 80).map(sanitizeDishForCloud),
+                toGoItems: toGoItems.map(item => ({
+                    label: String(item.label),
+                    checked: Boolean(item.checked),
+                    isDefault: Boolean(item.isDefault)
+                })),
+                checkedToGoIngredients: Array.from(checkedToGoIngredients),
+                updatedAt: new Date().toISOString()
+            };
+        };
+
+        window.applyLoadedCloudState = function applyLoadedCloudState(data) {
+            if (!data || typeof data !== 'object') return;
+            isApplyingCloudState = true;
+            try {
+                if (data.creationMode === 'sushi' || data.creationMode === 'pokebowl') {
+                    setCreationMode(data.creationMode, true);
+                }
+                if (Array.isArray(data.customIngredients)) {
+                    customIngredients = data.customIngredients.map(String).filter(Boolean);
+                }
+                if (Array.isArray(data.selectedIngredients)) {
+                    selectedIngredients = new Set(data.selectedIngredients.map(String));
+                }
+                if (data.selectedTypesByMode) {
+                    if (Array.isArray(data.selectedTypesByMode.sushi) && data.selectedTypesByMode.sushi.length > 0) {
+                        selectedTypesByMode.sushi = new Set(data.selectedTypesByMode.sushi.map(String));
+                    }
+                    if (Array.isArray(data.selectedTypesByMode.pokebowl) && data.selectedTypesByMode.pokebowl.length > 0) {
+                        selectedTypesByMode.pokebowl = new Set(data.selectedTypesByMode.pokebowl.map(String));
+                    }
+                }
+                if (typeof data.desiredCount === 'number' && data.desiredCount >= 1 && data.desiredCount <= 25) {
+                    desiredCount = data.desiredCount;
+                }
+                if (typeof data.autoGeneratePhotos === 'boolean') {
+                    autoGeneratePhotos = data.autoGeneratePhotos;
+                    const toggle = document.getElementById('auto-photo-toggle');
+                    if (toggle) toggle.checked = autoGeneratePhotos;
+                }
+                if (Array.isArray(data.savedMenus) && data.savedMenus.length > 0) {
+                    savedMenus = data.savedMenus.map((m, idx) => ({
+                        id: String(m.id || `menu_${idx + 1}`),
+                        name: String(m.name || `Menu ${idx + 1}`).trim() || `Menu ${idx + 1}`,
+                        items: Array.isArray(m.items) ? m.items : []
+                    }));
+                    activeMenuId = (data.activeMenuId && savedMenus.some(m => m.id === data.activeMenuId))
+                        ? data.activeMenuId
+                        : savedMenus[0].id;
+                    savedMenu = getActiveMenu().items;
+                }
+                if (Array.isArray(data.menuHistory)) {
+                    menuHistory = data.menuHistory;
+                }
+                if (Array.isArray(data.toGoItems) && data.toGoItems.length > 0) {
+                    toGoItems = data.toGoItems;
+                }
+                if (Array.isArray(data.checkedToGoIngredients)) {
+                    checkedToGoIngredients = new Set(data.checkedToGoIngredients.map(s => String(s).toLowerCase()));
+                }
+
+                renderIngredients();
+                renderSushiTypes();
+                renderCountSelector();
+                updateCounts();
+                updateRotateUI();
+                renderResults();
+                renderSavedMenu();
+                renderMenuHistory();
+                renderToGoList();
+                lucide.createIcons();
+            } finally {
+                isApplyingCloudState = false;
+            }
+        };
+
+        function scheduleCloudSave() {
+            if (isApplyingCloudState) return;
+            if (!window.cloudAuth || !window.cloudAuth.isReady()) return;
+            clearTimeout(cloudSaveTimer);
+            cloudSaveTimer = setTimeout(() => {
+                if (window.cloudAuth) {
+                    window.cloudAuth.saveState(false);
+                }
+            }, 600);
+        }
+
+        function openAccountModal() {
+            const modal = document.getElementById('account-modal');
+            if (!modal) return;
+            const msgEl = document.getElementById('account-auth-message');
+            if (msgEl) msgEl.classList.add('hidden');
+            if (window.cloudAuth) {
+                window.cloudAuth.refreshUI();
+            }
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeAccountModal() {
+            const modal = document.getElementById('account-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function triggerGoogleSignIn() {
+            if (window.cloudAuth) {
+                window.cloudAuth.signInWithGoogle();
+            } else {
+                showToast('Inlogservice wordt geladen, probeer het over een seconde opnieuw.', 'info');
+            }
+        }
+
+        function triggerGoogleSignOut() {
+            if (window.cloudAuth) {
+                window.cloudAuth.signOutUser();
+            }
+        }
+
+        function triggerManualCloudSave() {
+            if (window.cloudAuth) {
+                window.cloudAuth.saveState(true);
+            }
+        }
+
+        // ==========================================
+        // 10B. POKÉBOWL BEREIDING & OPMAAK UITLEG (ZOALS OP DE FOTO)
+        // ==========================================
+        function findGuideDish(source, key) {
+            if (source === 'creation') {
+                return currentCreations.find(c => c.id === key) || null;
+            }
+            if (source === 'menu') {
+                return savedMenu.find(m => m.name === key) || null;
+            }
+            if (source === 'history') {
+                return menuHistory.find(h => h.name === key) || null;
+            }
+            return null;
+        }
+
+        async function openPokebowlGuide(source, key) {
+            const dish = findGuideDish(source, key);
+            if (!dish) return;
+            activeGuideDish = dish;
+
+            const modal = document.getElementById('pokebowl-guide-modal');
+            const mediaEl = document.getElementById('pokebowl-guide-media');
+            const titleEl = document.getElementById('pokebowl-guide-title');
+            const badgesEl = document.getElementById('pokebowl-guide-badges');
+            const loadingEl = document.getElementById('pokebowl-guide-loading');
+            const contentEl = document.getElementById('pokebowl-guide-content');
+            const timeWrap = document.getElementById('pokebowl-guide-time');
+
+            if (!modal) return;
+
+            // Toon de bijbehorende foto zodat je direct kunt meekijken tijdens het opmaken
+            if (mediaEl) {
+                if (dish.imageUrl) {
+                    mediaEl.innerHTML = `<img src="${dish.imageUrl}" alt="${escapeHtml(dish.name)}" class="w-full h-full object-cover">`;
+                } else {
+                    const svg = dish.imageSvg || buildFallbackSushiSvg(dish);
+                    mediaEl.innerHTML = `<div class="w-full h-full flex items-center justify-center bg-ink-950">${svg}</div>`;
+                }
+            }
+
+            if (titleEl) titleEl.textContent = dish.name || 'Pokébowl';
+            if (badgesEl) {
+                badgesEl.innerHTML = `
+                    <span class="px-2.5 py-1 rounded-full text-[10px] uppercase tracking-wider font-bold bg-ink-950 text-gold-400 border border-gold-500/30">
+                        ${escapeHtml(dish.type || 'Pokébowl')}
+                    </span>
+                    ${getDifficultyBadgeHtml(dish)}
+                `;
+            }
+
+            modal.classList.remove('hidden');
+
+            // Gebruik direct de opgeslagen uitleg als die al eerder is gegenereerd
+            if (dish.platingGuide) {
+                if (loadingEl) loadingEl.classList.add('hidden');
+                renderPokebowlGuideContent(dish.platingGuide);
+                lucide.createIcons();
+                return;
+            }
+
+            if (timeWrap) timeWrap.classList.add('hidden');
+            if (contentEl) contentEl.innerHTML = '';
+            if (loadingEl) loadingEl.classList.remove('hidden');
+            lucide.createIcons();
+
+            try {
+                const guide = await fetchPokebowlPlatingGuide(dish);
+                dish.platingGuide = guide;
+                if (activeGuideDish === dish) {
+                    if (loadingEl) loadingEl.classList.add('hidden');
+                    renderPokebowlGuideContent(guide);
+                }
+            } catch (err) {
+                console.error('Fout bij ophalen pokébowl uitleg:', err);
+                const fallbackGuide = buildFallbackPokebowlGuide(dish);
+                dish.platingGuide = fallbackGuide;
+                if (activeGuideDish === dish) {
+                    if (loadingEl) loadingEl.classList.add('hidden');
+                    renderPokebowlGuideContent(fallbackGuide);
+                }
+            } finally {
+                lucide.createIcons();
+            }
+        }
+
+        function closePokebowlGuide() {
+            const modal = document.getElementById('pokebowl-guide-modal');
+            if (modal) modal.classList.add('hidden');
+            activeGuideDish = null;
+        }
+
+        async function fetchPokebowlPlatingGuide(dish) {
+            const url = geminiUrl('gemini-3-flash-preview', 'generateContent');
+            const ingredientsText = (dish.ingredients || []).join(', ');
+            const hasInlinePhoto = typeof dish.imageUrl === 'string' && dish.imageUrl.startsWith('data:image/');
+
+            const promptText = `Je bent de chef-kok van "Martine's Sushi". Leg in duidelijk, enthousiast Nederlands stap voor stap uit hoe je deze pokébowl precies zo maakt en opmaakt als op de foto.
+
+Gerecht: ${dish.name}
+Stijl: ${dish.type}
+Beschrijving: ${dish.description}
+Ingrediënten: ${ingredientsText}
+Smaakprofiel: ${dish.flavor_profile}
+Chef's tip: ${dish.chef_tip}
+${dish.image_prompt ? `Visuele stijl van de foto: ${dish.image_prompt}` : ''}
+
+Geef concrete, praktische instructies voor:
+1. "prep_time": geschatte bereidingstijd (bijv. "15-20 min").
+2. "prep_steps": 3 tot 4 korte stappen voor het snijden, bereiden en op smaak brengen van de rijst en ingrediënten (hoe groot snijden, hoe marineren of opwarmen).
+3. "plating_steps": 4 tot 5 duidelijke opmaak-stappen waarmee de kom er precies zo luxe en kleurrijk uitziet als op de foto (begin bij de rijstbodem, geef aan waar elk ingrediënt in de kom als nette vakjes/waaiers komt te liggen, hoe je de saus aanbrengt en hoe je de crunch/toppings strooit).
+4. "photo_secret": één gouden presentatietip voor die echte restaurant-look zoals op de foto.
+
+Geef UITSLUITEND geldig JSON terug volgens het schema.`;
+
+            const parts = [{ text: promptText }];
+            if (hasInlinePhoto) {
+                const match = dish.imageUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+                if (match) {
+                    parts.push({
+                        inlineData: {
+                            mimeType: match[1],
+                            data: match[2]
+                        }
+                    });
+                }
+            }
+
+            const res = await fetchWithRetry(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{ role: 'user', parts }],
+                    generationConfig: {
+                        temperature: 0.7,
+                        responseMimeType: 'application/json',
+                        responseSchema: {
+                            type: 'OBJECT',
+                            properties: {
+                                prep_time: { type: 'STRING' },
+                                prep_steps: {
+                                    type: 'ARRAY',
+                                    items: {
+                                        type: 'OBJECT',
+                                        properties: {
+                                            title: { type: 'STRING' },
+                                            detail: { type: 'STRING' }
+                                        },
+                                        required: ['title', 'detail']
+                                    }
+                                },
+                                plating_steps: {
+                                    type: 'ARRAY',
+                                    items: {
+                                        type: 'OBJECT',
+                                        properties: {
+                                            position: { type: 'STRING' },
+                                            detail: { type: 'STRING' }
+                                        },
+                                        required: ['position', 'detail']
+                                    }
+                                },
+                                photo_secret: { type: 'STRING' }
+                            },
+                            required: ['prep_time', 'prep_steps', 'plating_steps', 'photo_secret']
+                        }
+                    }
+                })
+            }, 1);
+
+            const data = await res.json();
+            const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            const cleaned = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
+            const parsed = JSON.parse(cleaned);
+            if (!parsed || !Array.isArray(parsed.plating_steps)) {
+                throw new Error('Ongeldige structuur ontvangen');
+            }
+            return parsed;
+        }
+
+        function buildFallbackPokebowlGuide(dish) {
+            const ings = Array.isArray(dish.ingredients) ? dish.ingredients : [];
+            const sauces = ings.filter(i => /mayo|saus|teriyaki|dressing|ponzu/i.test(i));
+            const toppings = ings.filter(i => /sesam|uitjes|crunch|masago|kaviaar|togarashi|lente-ui/i.test(i));
+            const mains = ings.filter(i => !sauces.includes(i) && !toppings.includes(i));
+
+            return {
+                prep_time: '15-20 min',
+                prep_steps: [
+                    {
+                        title: 'Sushirijst op temperatuur',
+                        detail: 'Kook de sushirijst, breng op smaak met rijstazijn en laat hem lauwwarm afkoelen zodat de vis en groenten mooi fris blijven.'
+                    },
+                    {
+                        title: 'Strak en gelijkmatig snijden',
+                        detail: `Snijd ${mains.length ? mains.join(', ') : 'alle hoofdingrediënten'} in gelijke blokjes of dunne plakjes. Hoe strakker gesneden, hoe luxer de bowl oogt.`
+                    },
+                    {
+                        title: 'Sauzen & toppings klaarzetten',
+                        detail: `Zet ${sauces.length ? sauces.join(' en ') : 'je saus'} (liefst in een spuitflesje of met een theelepel) en ${toppings.length ? toppings.join(', ') : 'de knapperige toppings'} alvast klaar.`
+                    }
+                ],
+                plating_steps: [
+                    {
+                        position: '1. De basis (bodem)',
+                        detail: 'Schep de lauwwarme sushirijst in een brede, donkere kom en strijk de bovenkant licht bol en vlak zodat alle toppings goed zichtbaar blijven.'
+                    },
+                    {
+                        position: '2. Hoofdingrediënten in vakjes',
+                        detail: `Verdeel ${mains.length ? mains.join(', ') : 'je vis en groenten'} naast elkaar in nette taartpunten langs de rand, zodat contrasterende kleuren naast elkaar liggen.`
+                    },
+                    {
+                        position: '3. Saus in fijne lijntjes',
+                        detail: sauces.length
+                            ? `Breng ${sauces.join(' en ')} in sierlijke zigzag-lijntjes aan over het midden en de vis, zodat de kleuren eronder nog goed zichtbaar blijven.`
+                            : 'Besprenkel de bowl licht met sojasaus langs de randen.'
+                    },
+                    {
+                        position: '4. Afwerking & hoogte',
+                        detail: toppings.length
+                            ? `Strooi ${toppings.join(', ')} als laatste over het midden voor extra hoogte, glans en crunch.`
+                            : 'Werk het midden af met een klein hoopje garnering voor extra hoogte.'
+                    }
+                ],
+                photo_secret: dish.chef_tip || 'Gebruik een donkere, brede kom en leg contrasterende kleuren (zoals oranje, groen en geel) naast elkaar voor direct dat restaurant-effect.'
+            };
+        }
+
+        function renderPokebowlGuideContent(guide) {
+            const contentEl = document.getElementById('pokebowl-guide-content');
+            const timeWrap = document.getElementById('pokebowl-guide-time');
+            const timeText = document.getElementById('pokebowl-guide-time-text');
+            if (!contentEl || !guide) return;
+
+            if (timeWrap && timeText && guide.prep_time) {
+                timeText.textContent = guide.prep_time;
+                timeWrap.classList.remove('hidden');
+            }
+
+            const prepHtml = (guide.prep_steps || []).map((step, idx) => `
+                <li class="p-3.5 rounded-xl bg-ink-950/75 border border-white/10 flex items-start gap-3">
+                    <span class="w-6 h-6 rounded-lg bg-ink-800 border rosegold-border text-salmon-300 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                        ${idx + 1}
+                    </span>
+                    <div class="min-w-0">
+                        <p class="text-xs sm:text-sm font-semibold text-washi">${escapeHtml(step.title)}</p>
+                        <p class="text-xs text-stone-300 mt-1 leading-relaxed">${escapeHtml(step.detail)}</p>
+                    </div>
+                </li>
+            `).join('');
+
+            const platingHtml = (guide.plating_steps || []).map((step, idx) => `
+                <li class="p-3.5 rounded-xl bg-ink-950/75 border rosegold-border flex items-start gap-3">
+                    <span class="w-6 h-6 rounded-full rosegold-btn text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                        ${idx + 1}
+                    </span>
+                    <div class="min-w-0">
+                        <p class="text-xs sm:text-sm font-semibold text-salmon-300">${escapeHtml(step.position)}</p>
+                        <p class="text-xs text-stone-200 mt-1 leading-relaxed">${escapeHtml(step.detail)}</p>
+                    </div>
+                </li>
+            `).join('');
+
+            contentEl.innerHTML = `
+                <div class="space-y-2.5">
+                    <h3 class="text-xs font-semibold uppercase tracking-wider text-stone-400 flex items-center gap-2">
+                        <i data-lucide="utensils" class="w-3.5 h-3.5 text-salmon-300"></i>
+                        <span>Stap 1 — Voorbereiden &amp; snijden</span>
+                    </h3>
+                    <ol class="space-y-2">${prepHtml}</ol>
+                </div>
+
+                <div class="space-y-2.5">
+                    <h3 class="text-xs font-semibold uppercase tracking-wider text-stone-400 flex items-center gap-2">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-salmon-300"></i>
+                        <span>Stap 2 — Zo bouw je de kom op zoals op de foto</span>
+                    </h3>
+                    <ol class="space-y-2">${platingHtml}</ol>
+                </div>
+
+                ${guide.photo_secret ? `
+                    <div class="p-4 rounded-xl bg-salmon-500/10 border border-salmon-400/35 text-xs sm:text-sm text-stone-200 leading-relaxed">
+                        <p class="font-semibold text-salmon-300 mb-1 flex items-center gap-1.5">
+                            <i data-lucide="camera" class="w-4 h-4"></i>
+                            <span>Geheim voor de foto-look</span>
+                        </p>
+                        <p>${escapeHtml(guide.photo_secret)}</p>
+                    </div>
+                ` : ''}
+            `;
+        }
+
+        function copyPokebowlGuideToClipboard() {
+            if (!activeGuideDish || !activeGuideDish.platingGuide) return;
+            const g = activeGuideDish.platingGuide;
+            const lines = [
+                `POKÉBOWL UITLEG — ${activeGuideDish.name.toUpperCase()}`,
+                g.prep_time ? `Bereidingstijd: ${g.prep_time}` : '',
+                '',
+                'VOORBEREIDEN & SNIJDEN:',
+                ...(g.prep_steps || []).map((s, i) => `${i + 1}. ${s.title}: ${s.detail}`),
+                '',
+                'OPMAKEN ZOALS OP DE FOTO:',
+                ...(g.plating_steps || []).map((s, i) => `${i + 1}. ${s.position} — ${s.detail}`),
+                '',
+                g.photo_secret ? `FOTO-TIP: ${g.photo_secret}` : ''
+            ].filter(Boolean);
+
+            copyTextFallback(lines.join('\n'), 'Pokébowl uitleg gekopieerd!');
+        }
+
+        // ==========================================
+        // 11. TOAST NOTIFICATIES
         // ==========================================
         function showToast(message, type = 'info') {
             const container = document.getElementById('toast-container');
@@ -3159,6 +4655,285 @@ Elke item heeft exact deze velden:
                 setTimeout(() => toast.remove(), 300);
             }, 3000);
         }
+    </script>
+
+    <!-- Cloud Sync & Google Login Module -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import {
+            getAuth,
+            signInAnonymously,
+            signInWithCustomToken,
+            GoogleAuthProvider,
+            signInWithPopup,
+            signOut,
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            getDoc,
+            setDoc,
+            onSnapshot
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'martines-sushi-app';
+        let app = null;
+        let auth = null;
+        let db = null;
+        let currentUser = null;
+        let unsubscribeSnapshot = null;
+        let lastSavedIso = null;
+        let isInitialized = false;
+
+        function isGoogleUser(user) {
+            if (!user || user.isAnonymous) return false;
+            return (user.providerData || []).some(p => p.providerId === 'google.com') || Boolean(user.email);
+        }
+
+        function getUserDocRef(uid) {
+            return doc(db, 'artifacts', appId, 'users', uid, 'sushiApp', 'userState');
+        }
+
+        function updateAccountUI() {
+            const headerLabel = document.getElementById('header-account-label');
+            const headerAvatar = document.getElementById('header-account-avatar');
+            const syncDot = document.getElementById('account-sync-dot');
+            const signedOutView = document.getElementById('account-signed-out-view');
+            const signedInView = document.getElementById('account-signed-in-view');
+            const profileAvatar = document.getElementById('account-profile-avatar');
+            const profileName = document.getElementById('account-profile-name');
+            const profileEmail = document.getElementById('account-profile-email');
+            const lastSavedEl = document.getElementById('account-last-saved');
+
+            const googleSignedIn = isGoogleUser(currentUser);
+
+            if (syncDot) syncDot.classList.toggle('hidden', !googleSignedIn);
+            if (signedOutView) signedOutView.classList.toggle('hidden', googleSignedIn);
+            if (signedInView) signedInView.classList.toggle('hidden', !googleSignedIn);
+
+            if (googleSignedIn) {
+                const displayName = currentUser.displayName || 'Google Gebruiker';
+                const firstName = displayName.split(' ')[0];
+                const initial = displayName.charAt(0).toUpperCase();
+
+                if (headerLabel) headerLabel.textContent = firstName;
+                if (headerAvatar) {
+                    headerAvatar.innerHTML = currentUser.photoURL
+                        ? `<img src="${currentUser.photoURL}" alt="${displayName}" class="w-5 h-5 rounded-full object-cover" onerror="this.remove()">`
+                        : `<span class="w-5 h-5 rounded-full bg-salmon-500/30 text-salmon-300 text-[10px] font-bold flex items-center justify-center">${initial}</span>`;
+                }
+                if (profileAvatar) {
+                    profileAvatar.innerHTML = currentUser.photoURL
+                        ? `<img src="${currentUser.photoURL}" alt="${displayName}" class="w-12 h-12 rounded-full object-cover" onerror="this.remove()">`
+                        : `<span>${initial}</span>`;
+                }
+                if (profileName) profileName.textContent = displayName;
+                if (profileEmail) profileEmail.textContent = currentUser.email || '';
+            } else {
+                if (headerLabel) headerLabel.textContent = 'Inloggen';
+                if (headerAvatar) {
+                    headerAvatar.innerHTML = `
+                        <svg viewBox="0 0 24 24" class="w-4 h-4" aria-hidden="true">
+                            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58l3.76 2.91c2.2-2.03 3.66-5.02 3.66-8.73z"/>
+                            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/>
+                            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.76-2.91c-.98.66-2.23 1.06-3.52 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                        </svg>`;
+                }
+            }
+
+            if (lastSavedEl && lastSavedIso) {
+                try {
+                    const t = new Date(lastSavedIso).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
+                    lastSavedEl.textContent = `Vandaag om ${t}`;
+                } catch (_) {
+                    lastSavedEl.textContent = 'Opgeslagen';
+                }
+            }
+        }
+
+        function attachUserSync(user) {
+            if (unsubscribeSnapshot) {
+                unsubscribeSnapshot();
+                unsubscribeSnapshot = null;
+            }
+            if (!db || !user) return;
+
+            const userDocRef = getUserDocRef(user.uid);
+            unsubscribeSnapshot = onSnapshot(
+                userDocRef,
+                (snap) => {
+                    if (snap.exists()) {
+                        const data = snap.data();
+                        if (data && data.updatedAt && data.updatedAt !== lastSavedIso) {
+                            lastSavedIso = data.updatedAt;
+                            if (typeof window.applyLoadedCloudState === 'function') {
+                                window.applyLoadedCloudState(data);
+                            }
+                            updateAccountUI();
+                        }
+                    }
+                },
+                (err) => {
+                    console.error('Fout bij cloud-synchronisatie:', err);
+                }
+            );
+        }
+
+        async function saveStateToCloud(showFeedback = false) {
+            if (!db || !currentUser) {
+                if (showFeedback && typeof showToast === 'function') {
+                    showToast('Log eerst in met Google om je keuzes op te slaan.', 'info');
+                }
+                return;
+            }
+            try {
+                const payload = window.collectAppStateForCloud();
+                lastSavedIso = payload.updatedAt;
+                await setDoc(getUserDocRef(currentUser.uid), payload, { merge: true });
+                updateAccountUI();
+                if (showFeedback && typeof showToast === 'function') {
+                    showToast('Al je keuzes zijn opgeslagen bij je account!', 'success');
+                }
+            } catch (err) {
+                console.error('Fout bij opslaan naar cloud:', err);
+                if (showFeedback && typeof showToast === 'function') {
+                    showToast('Opslaan lukte even niet. Probeer het nog eens.', 'error');
+                }
+            }
+        }
+
+        async function signInWithGoogle() {
+            const btn = document.getElementById('google-signin-btn');
+            const msgEl = document.getElementById('account-auth-message');
+            if (msgEl) msgEl.classList.add('hidden');
+
+            if (!auth) {
+                if (msgEl) {
+                    msgEl.textContent = 'Google-inloggen is op deze losse pagina nog niet geconfigureerd. Je keuzes worden nu automatisch op dit apparaat bewaard.';
+                    msgEl.classList.remove('hidden');
+                }
+                return;
+            }
+
+            if (btn) btn.disabled = true;
+            try {
+                const provider = new GoogleAuthProvider();
+                provider.setCustomParameters({ prompt: 'select_account' });
+                const result = await signInWithPopup(auth, provider);
+                currentUser = result.user;
+
+                // Controleer of dit Google-account al opgeslagen keuzes heeft; anders sla huidige keuzes direct op
+                const userDocRef = getUserDocRef(currentUser.uid);
+                const snap = await getDoc(userDocRef);
+                if (snap.exists()) {
+                    const data = snap.data();
+                    lastSavedIso = data.updatedAt || null;
+                    if (typeof window.applyLoadedCloudState === 'function') {
+                        window.applyLoadedCloudState(data);
+                    }
+                    if (typeof showToast === 'function') {
+                        showToast(`Welkom terug, ${currentUser.displayName || 'chef'}! Je opgeslagen keuzes zijn geladen.`, 'success');
+                    }
+                } else {
+                    await saveStateToCloud(false);
+                    if (typeof showToast === 'function') {
+                        showToast(`Ingelogd als ${currentUser.displayName || currentUser.email}! Al je keuzes zijn opgeslagen.`, 'success');
+                    }
+                }
+
+                attachUserSync(currentUser);
+                updateAccountUI();
+                if (typeof closeAccountModal === 'function') closeAccountModal();
+            } catch (err) {
+                console.error('Google login fout:', err);
+                let friendlyMsg = 'Inloggen met Google lukte niet. Probeer het nog een keer.';
+                if (err?.code === 'auth/popup-closed-by-user') {
+                    friendlyMsg = 'Het Google-inlogvenster is gesloten voordat je was ingelogd.';
+                } else if (err?.code === 'auth/popup-blocked') {
+                    friendlyMsg = 'Je browser blokkeerde het inlogvenster. Sta pop-ups toe voor deze pagina en probeer opnieuw.';
+                } else if (err?.code === 'auth/unauthorized-domain' || err?.code === 'auth/operation-not-allowed') {
+                    friendlyMsg = 'Google-inloggen via een pop-up wordt op dit domein/venster geblokkeerd. Je keuzes blijven wél veilig opgeslagen in je huidige sessie.';
+                }
+                if (msgEl) {
+                    msgEl.textContent = friendlyMsg;
+                    msgEl.classList.remove('hidden');
+                }
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        async function signOutUser() {
+            if (!auth) return;
+            try {
+                if (unsubscribeSnapshot) {
+                    unsubscribeSnapshot();
+                    unsubscribeSnapshot = null;
+                }
+                await signOut(auth);
+                // Val terug op anonieme sessie zodat de app foutloos blijft werken
+                const anon = await signInAnonymously(auth);
+                currentUser = anon.user;
+                lastSavedIso = null;
+                updateAccountUI();
+                if (typeof showToast === 'function') {
+                    showToast('Je bent uitgelogd bij Google.', 'info');
+                }
+                if (typeof closeAccountModal === 'function') closeAccountModal();
+            } catch (err) {
+                console.error('Uitloggen fout:', err);
+                if (typeof showToast === 'function') {
+                    showToast('Uitloggen mislukt. Probeer het opnieuw.', 'error');
+                }
+            }
+        }
+
+        async function initCloudAuth() {
+            try {
+                if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+                    // Geen cloud-opslag ingesteld: inlogknop verborgen houden, keuzes blijven op dit apparaat bewaard
+                    updateAccountUI();
+                    return;
+                }
+                const accountBtn = document.getElementById('header-account-btn');
+                if (accountBtn) accountBtn.classList.remove('hidden');
+                const firebaseConfig = JSON.parse(__firebase_config);
+                app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // Authenticeer eerst voordat we enige cloud-opslag aanspreken
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else if (!auth.currentUser) {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, (user) => {
+                    currentUser = user;
+                    isInitialized = Boolean(user);
+                    updateAccountUI();
+                    if (user) {
+                        attachUserSync(user);
+                    }
+                });
+            } catch (err) {
+                console.error('Cloud-initialisatie overgeslagen:', err);
+                updateAccountUI();
+            }
+        }
+
+        window.cloudAuth = {
+            signInWithGoogle,
+            signOutUser,
+            saveState: saveStateToCloud,
+            refreshUI: updateAccountUI,
+            isReady: () => Boolean(isInitialized && db && currentUser)
+        };
+
+        initCloudAuth();
     </script>
 </body>
 </html>
