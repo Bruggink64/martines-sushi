@@ -11,9 +11,11 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Martine's Sushi">
-    <link id="app-favicon" rel="icon" type="image/svg+xml" href="">
-    <link id="apple-touch-icon" rel="apple-touch-icon" sizes="512x512" href="">
-    <link id="app-manifest" rel="manifest" href="">
+    <meta name="application-name" content="Martine's Sushi">
+    <meta name="description" content="Bedenk luxe sushi en pokébowls, bewaar je menu's en neem ze mee.">
+    <link id="app-favicon" rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+    <link id="app-manifest" rel="manifest" href="manifest.webmanifest">
 
     <!-- Google Fonts: Cinzel (zoals het logo), Playfair Display & Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1034,11 +1036,18 @@
             <div class="pt-4 space-y-2">
                 <p class="text-xs font-semibold uppercase tracking-wider text-salmon-300/90 flex items-center gap-1.5">
                     <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
-                    <span>Als app op beginscherm zetten</span>
+                    <span>Als app installeren (telefoon &amp; pc)</span>
                 </p>
+                <button type="button" id="install-app-btn" onclick="installApp()"
+                    class="hidden w-full py-2.5 px-4 rounded-xl rosegold-btn text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span>Installeer als app</span>
+                </button>
+                <p id="install-app-done" class="hidden text-xs text-emerald-300">Je gebruikt Martine's Sushi nu als app.</p>
                 <ul class="text-xs text-stone-400 space-y-1.5 leading-relaxed">
                     <li><strong class="text-stone-200">iPhone (Safari):</strong> Tik op <span class="text-stone-200">Deel</span> → <span class="text-stone-200">Zet op beginscherm</span>.</li>
-                    <li><strong class="text-stone-200">Android (Chrome):</strong> Tik op <span class="text-stone-200">⋮</span> → <span class="text-stone-200">Toevoegen aan startscherm</span>.</li>
+                    <li><strong class="text-stone-200">Android (Chrome):</strong> Tik op <span class="text-stone-200">⋮</span> → <span class="text-stone-200">App installeren</span> of <span class="text-stone-200">Toevoegen aan startscherm</span>.</li>
+                    <li><strong class="text-stone-200">PC (Chrome of Edge):</strong> Klik op het installatie-icoon rechts in de adresbalk, of op <span class="text-stone-200">⋮</span> → <span class="text-stone-200">Opslaan en delen</span> → <span class="text-stone-200">Installeren</span>.</li>
                 </ul>
             </div>
         </div>
@@ -4101,57 +4110,40 @@ Elke item heeft exact deze velden:
         }
 
         function initMobileAppIconAndManifest() {
-            try {
-                const svgEl = document.getElementById('brand-logo-svg');
-                if (!svgEl) return;
-
-                const serializer = new XMLSerializer();
-                const svgString = serializer.serializeToString(svgEl);
-                const svgDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgString);
-
-                const favicon = document.getElementById('app-favicon');
-                if (favicon) favicon.href = svgDataUrl;
-
-                const img = new Image();
-                img.onload = () => {
-                    try {
-                        const canvas = document.createElement('canvas');
-                        canvas.width = 512;
-                        canvas.height = 512;
-                        const ctx = canvas.getContext('2d');
-                        if (!ctx) return;
-
-                        ctx.fillStyle = '#121214';
-                        ctx.fillRect(0, 0, 512, 512);
-                        ctx.drawImage(img, 24, 24, 464, 464);
-
-                        const pngUrl = canvas.toDataURL('image/png');
-                        const appleIcon = document.getElementById('apple-touch-icon');
-                        if (appleIcon) appleIcon.href = pngUrl;
-
-                        const manifestData = {
-                            name: "Martine's Sushi",
-                            short_name: "Martine's Sushi",
-                            description: "Martine's Sushi & pokébowl app",
-                            start_url: ".",
-                            display: "standalone",
-                            background_color: "#121214",
-                            theme_color: "#121214",
-                            icons: [
-                                { src: pngUrl, sizes: "512x512", type: "image/png", purpose: "any maskable" }
-                            ]
-                        };
-                        const blob = new Blob([JSON.stringify(manifestData)], { type: 'application/manifest+json' });
-                        const manifestEl = document.getElementById('app-manifest');
-                        if (manifestEl) manifestEl.href = URL.createObjectURL(blob);
-                    } catch (_) {
-                        // Negeer canvas fouten
-                    }
-                };
-                img.src = svgDataUrl;
-            } catch (_) {
-                // Negeer PWA icoon fouten
+            // De app-gegevens staan in manifest.webmanifest en icons/. Hier alleen de installatieknop en service worker.
+            if ('serviceWorker' in navigator && location.protocol === 'https:') {
+                navigator.serviceWorker.register('sw.js').catch(() => { /* geen offline-ondersteuning */ });
             }
+
+            const installBtn = document.getElementById('install-app-btn');
+            const installedNote = document.getElementById('install-app-done');
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+            if (isStandalone && installedNote) installedNote.classList.remove('hidden');
+
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredInstallPrompt = e;
+                if (installBtn) installBtn.classList.remove('hidden');
+            });
+            window.addEventListener('appinstalled', () => {
+                deferredInstallPrompt = null;
+                if (installBtn) installBtn.classList.add('hidden');
+                if (installedNote) installedNote.classList.remove('hidden');
+                showToast("Martine's Sushi staat nu als app op je apparaat!", 'success');
+            });
+        }
+
+        let deferredInstallPrompt = null;
+        async function installApp() {
+            if (!deferredInstallPrompt) {
+                showToast('Gebruik het installatie-icoon in de adresbalk of het menu van je browser.', 'info');
+                return;
+            }
+            deferredInstallPrompt.prompt();
+            try { await deferredInstallPrompt.userChoice; } catch (_) {}
+            deferredInstallPrompt = null;
+            const installBtn = document.getElementById('install-app-btn');
+            if (installBtn) installBtn.classList.add('hidden');
         }
 
         // ==========================================
