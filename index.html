@@ -4893,7 +4893,15 @@ Geef UITSLUITEND geldig JSON terug volgens het schema.`;
         async function initCloudAuth() {
             try {
                 // Eigen Firebase-project voor de live site (Projectinstellingen > Jouw apps > Web-app > config)
-                const SITE_FIREBASE_CONFIG = null;
+                // Deze gegevens zijn openbaar bedoeld; de beveiliging zit in de Firestore-regels en toegestane domeinen.
+                const SITE_FIREBASE_CONFIG = {
+                    apiKey: "AIzaSyBAH2JdjJyS-yROpTlHKq-ONMHvNzoNSbk",
+                    authDomain: "martines-sushi.firebaseapp.com",
+                    projectId: "martines-sushi",
+                    storageBucket: "martines-sushi.firebasestorage.app",
+                    messagingSenderId: "718053936322",
+                    appId: "1:718053936322:web:5673cfda9308350c9fbf5b"
+                };
                 if (SITE_FIREBASE_CONFIG && (typeof __firebase_config === 'undefined' || !__firebase_config)) {
                     window.__firebase_config = JSON.stringify(SITE_FIREBASE_CONFIG);
                 }
