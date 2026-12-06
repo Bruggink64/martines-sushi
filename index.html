@@ -4892,6 +4892,11 @@ Geef UITSLUITEND geldig JSON terug volgens het schema.`;
 
         async function initCloudAuth() {
             try {
+                // Eigen Firebase-project voor de live site (Projectinstellingen > Jouw apps > Web-app > config)
+                const SITE_FIREBASE_CONFIG = null;
+                if (SITE_FIREBASE_CONFIG && (typeof __firebase_config === 'undefined' || !__firebase_config)) {
+                    window.__firebase_config = JSON.stringify(SITE_FIREBASE_CONFIG);
+                }
                 if (typeof __firebase_config === 'undefined' || !__firebase_config) {
                     // Geen cloud-opslag ingesteld: inlogknop verborgen houden, keuzes blijven op dit apparaat bewaard
                     updateAccountUI();
@@ -4904,13 +4909,6 @@ Geef UITSLUITEND geldig JSON terug volgens het schema.`;
                 auth = getAuth(app);
                 db = getFirestore(app);
 
-                // Authenticeer eerst voordat we enige cloud-opslag aanspreken
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                } else if (!auth.currentUser) {
-                    await signInAnonymously(auth);
-                }
-
                 onAuthStateChanged(auth, (user) => {
                     currentUser = user;
                     isInitialized = Boolean(user);
@@ -4919,6 +4917,13 @@ Geef UITSLUITEND geldig JSON terug volgens het schema.`;
                         attachUserSync(user);
                     }
                 });
+
+                // Binnen Gemini Canvas: automatisch aanmelden. Op de live site alleen via de Google-knop.
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else if (!SITE_FIREBASE_CONFIG && !auth.currentUser) {
+                    await signInAnonymously(auth);
+                }
             } catch (err) {
                 console.error('Cloud-initialisatie overgeslagen:', err);
                 updateAccountUI();
